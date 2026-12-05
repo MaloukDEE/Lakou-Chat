@@ -1,0 +1,307 @@
+<!doctype html>
+<html lang="ht">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Lakou — Gid & Demo Entèaktif</title>
+<link rel="manifest" href="/manifest.json">
+<meta name="theme-color" content="#100d1d">
+<link rel="apple-touch-icon" href="/icon-192.png">
+<style>
+:root{--h:265;--bg:#07060d;--ink:#eeeaf7;--dim:#9a94ad;--line:rgba(255,255,255,.09);--glass:rgba(255,255,255,.05);
+  --acc:hsl(var(--h) 90% 68%);--acc2:hsl(calc(var(--h) + 60) 90% 62%)}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html,body{min-height:100%;background:var(--bg);color:var(--ink);font:15px/1.5 ui-rounded,"SF Pro Rounded","Segoe UI",system-ui,sans-serif;scroll-behavior:smooth}
+canvas#sky{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+.glow{position:fixed;inset:-20%;z-index:0;pointer-events:none;filter:blur(90px);opacity:.45;
+  background:radial-gradient(40% 35% at 20% 20%,hsl(var(--h) 90% 45%/.55),transparent 70%),
+             radial-gradient(35% 40% at 85% 80%,hsl(calc(var(--h) + 60) 90% 45%/.45),transparent 70%)}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.wrap{position:relative;z-index:1;max-width:1080px;margin:0 auto;padding:20px 16px 60px}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 18px;border-radius:22px;background:var(--glass);border:1px solid var(--line);backdrop-filter:blur(22px);position:sticky;top:12px;z-index:10}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:20px}
+.orb{width:28px;height:28px;border-radius:50%;background:radial-gradient(circle at 30% 30%,#fff,var(--acc) 35%,var(--acc2) 75%,transparent);box-shadow:0 0 22px var(--acc)}
+.backbtn{padding:10px 18px;border-radius:99px;background:linear-gradient(120deg,var(--acc),var(--acc2));color:#fff;font-weight:700;font-size:14px;box-shadow:0 6px 20px hsl(var(--h) 90% 55%/.4)}
+.hero{text-align:center;padding:38px 16px 26px}
+.hero h1{font-size:clamp(28px,5vw,44px);letter-spacing:-.03em;line-height:1.1;margin-bottom:10px}
+.hero p{color:var(--dim);max-width:640px;margin:0 auto 20px;font-size:16px}
+.tabs{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-bottom:26px}
+.tab{padding:9px 15px;border-radius:99px;background:rgba(255,255,255,.06);border:1px solid var(--line);font-size:13.5px;font-weight:600;transition:.2s}
+.tab:hover,.tab.on{background:linear-gradient(120deg,hsl(var(--h) 90% 60%/.32),hsl(calc(var(--h) + 60) 90% 60%/.18));border-color:var(--acc)}
+
+/* Interactive Simulator Player */
+.player{display:grid;grid-template-columns:1.1fr .9fr;gap:18px;padding:22px;border-radius:28px;background:rgba(16,13,28,.82);border:1px solid var(--line);backdrop-filter:blur(22px);margin-bottom:32px;box-shadow:0 18px 50px rgba(0,0,0,.45)}
+.stage{background:#0b0915;border:1px solid var(--line);border-radius:22px;padding:16px;min-height:310px;display:flex;flex-direction:column;justify-content:space-between;position:relative;overflow:hidden}
+.stage-head{display:flex;align-items:center;justify-content:space-between;padding-bottom:10px;border-bottom:1px solid var(--line);font-size:13px}
+.stage-icons{display:flex;gap:6px}
+.sicon{padding:4px 8px;border-radius:9px;background:rgba(255,255,255,.07);font-size:12px;position:relative}
+.sicon.glowing{outline:2px solid var(--acc);box-shadow:0 0 16px var(--acc);background:hsl(var(--h) 90% 60%/.28)}
+.sbadge{position:absolute;top:-5px;right:-5px;background:var(--acc);color:#090612;font-weight:800;font-size:9px;padding:1px 5px;border-radius:99px}
+.stage-body{flex:1;display:flex;flex-direction:column;justify-content:center;gap:10px;padding:14px 4px}
+.demo-bub{max-width:85%;padding:10px 14px;border-radius:18px;font-size:13.5px;animation:pop .35s ease}
+.demo-me{align-self:flex-end;background:linear-gradient(135deg,hsl(265 85% 56%),hsl(320 85% 48%));color:#fff;border-bottom-right-radius:5px}
+.demo-them{align-self:flex-start;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);border-bottom-left-radius:5px}
+.demo-sys{align-self:center;font-size:11.5px;color:var(--dim);background:rgba(255,255,255,.06);padding:4px 12px;border-radius:99px}
+.stage-foot{display:flex;align-items:center;gap:6px;padding:7px 10px;border-radius:99px;background:rgba(255,255,255,.05);border:1px solid var(--line);font-size:12.5px;color:var(--dim)}
+.explain{display:flex;flex-direction:column;justify-content:space-between;gap:14px}
+.explain h2{font-size:23px;line-height:1.2}
+.steps{display:flex;flex-direction:column;gap:10px;list-style:none;padding:0}
+.steps li{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:14px;background:rgba(255,255,255,.04);border:1px solid transparent;font-size:14px}
+.steps li.active{border-color:var(--acc);background:hsl(var(--h) 90% 60%/.13)}
+.num{width:24px;height:24px;border-radius:50%;background:var(--acc);color:#090612;font-weight:800;font-size:12px;display:grid;place-items:center;flex:none;margin-top:1px}
+.pcontrols{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.cbtn{padding:9px 15px;border-radius:12px;background:rgba(255,255,255,.08);font-weight:600;font-size:13px}
+.cbtn:hover{background:rgba(255,255,255,.15)}
+
+/* Quick Reference Cards Grid */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
+.gcard{padding:20px;border-radius:22px;background:var(--glass);border:1px solid var(--line);backdrop-filter:blur(16px);display:flex;flex-direction:column;gap:8px}
+.gcard h3{font-size:17px;display:flex;align-items:center;gap:8px}
+.gcard p{color:var(--dim);font-size:14px}
+.gcard ul{padding-left:18px;color:#d8d2ea;font-size:13.5px;display:flex;flex-direction:column;gap:5px;margin-top:4px}
+@keyframes pop{from{opacity:0;transform:translateY(8px) scale(.95)}}
+@media(max-width:780px){.player{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<canvas id="sky"></canvas><div class="glow"></div>
+<div class="wrap">
+  <nav class="topbar">
+    <div class="brand"><div class="orb"></div>Lakou · Gid & Sipò</div>
+    <a class="backbtn" href="/">← Retounen nan Chat la</a>
+  </nav>
+
+  <section class="hero">
+    <h1>Kijan pou itilize Lakou</h1>
+    <p>Dekouvri tout opsyon Lakou yo etap pa etap ak demonstrasyon anime an tan reyèl.</p>
+    <div class="tabs" id="tabs"></div>
+  </section>
+
+  <section class="player" aria-live="polite">
+    <div class="stage" id="stage"></div>
+    <div class="explain">
+      <div>
+        <h2 id="stitle"></h2>
+        <p id="sdesc" style="color:var(--dim);margin:6px 0 14px;font-size:14px"></p>
+        <ol class="steps" id="ssteps"></ol>
+      </div>
+      <div class="pcontrols">
+        <button class="cbtn" id="prev">◀ Anvan</button>
+        <span id="pcount" style="font-size:12.5px;color:var(--dim)"></span>
+        <button class="cbtn" id="next">Pwochen ▶</button>
+      </div>
+    </div>
+  </section>
+
+  <h2 style="margin:0 0 14px;font-size:21px">📚 Rezime tout Opsyon Lakou yo</h2>
+  <div class="grid">
+    <article class="gcard">
+      <h3>💬 Mesaj, Modifye & Restore (5 min)</h3>
+      <p>Kontwole tout sa w ekri san pè fè erè.</p>
+      <ul>
+        <li><b>Reply & Reyaksyon:</b> Klike sou yon mesaj pou mete ❤️ 😂 🔥 👏 oswa ↩ Reponn (sou telefòn, tape 2 fwa rapid pou ❤️).</li>
+        <li><b>Modifye (✏️):</b> Klike sou ✏️ anba mesaj tèks ou pou korije l.</li>
+        <li><b>Efase & Restore (🗑️):</b> Lè w efase yon mesaj, ikòn sou li a disparèt, men ou gen <b>5 minit max</b> nan bouton <b>🗑️ Kòbèy</b> anlè a pou klike <b>↩ Restore</b>!</li>
+      </ul>
+    </article>
+    <article class="gcard">
+      <h3>🔔 Site Moun (@Mention)</h3>
+      <p>Atire atansyon youn oswa plizyè zanmi nan sal la.</p>
+      <ul>
+        <li><b>Bouton @ anba:</b> Klike sou <b>@</b> bò kote 😊 pou wè lis moun ki nan sal la, koche youn oswa plizyè moun, epi klike <i>Ajoute nan mesaj</i>.</li>
+        <li><b>Badge @ anlè:</b> Lè yo site w, bouton <b>@</b> anlè a limen ak yon chif. Klike sou li pou sote dirèkteman sou mesaj kote yo site w la!</li>
+      </ul>
+    </article>
+    <article class="gcard">
+      <h3>🎞️ Foto, GIF Anime & Vokal</h3>
+      <p>Pataje imaj, animasyon, ak vwa w an dirèk.</p>
+      <ul>
+        <li><b>Foto & .GIF (📷):</b> Voye foto JPEG/PNG/WebP oswa fichye <b>.gif anime jiska 2 MB</b> san pèdi animasyon an.</li>
+        <li><b>Rechèch GIF:</b> Klike sou bouton <b>GIF</b> la pou chèche yon GIF pa mo-kle (ri, bravo, fèt, lanmou…) oswa chwazi yon fichye .gif.</li>
+        <li><b>Mesaj Vokal (🎤):</b> Lè bwat tèks la vid, peze bouton mikwo adwat la pou anrejistre jiska 60 segonn vwa.</li>
+      </ul>
+    </article>
+    <article class="gcard">
+      <h3>📊 Sondaj Avanse (Anonim / Piblik)</h3>
+      <p>Pran desizyon an gwoup ak règ klè.</p>
+      <ul>
+        <li><b>👀 Piblik vs 🔒 Anonim:</b> Chwazi si non votè yo parèt oswa si yo rete kache 100% sou sèvè a.</li>
+        <li><b>Delè chanjman vòt:</b> Chwazi si yon moun ka chanje vòt li pandan 1, 3, 5 minit oswa ditou — ak anons nan chat la si yon vòt chanje.</li>
+        <li><b>Dat/Lè fen & Rezilta:</b> Mete lè sondaj la fini; Lakou voye yon rapèl ⏰ anvan l fèmen epi pibliye 🏁 Rezilta Final la!</li>
+      </ul>
+    </article>
+    <article class="gcard">
+      <h3>🔒 Sal Prive, Modpas & Dire (TTL)</h3>
+      <p>Kreye espas prive pou fanmi w, ekip ou, oswa zanmi w.</p>
+      <ul>
+        <li><b>＋ Sal prive:</b> Nan meni agoch la, kreye yon sal ak non, modpas opsyonèl (8+ karaktè), ak dire mesaj.</li>
+        <li><b>🔗 Enviter & Jere:</b> Kopye lyen envitasyon an, chanje non sal la (✏️), chanje dire mesaj tanporè yo (⏳ 1h / 24h / 7j), oswa retire yon moun (×).</li>
+      </ul>
+    </article>
+    <article class="gcard">
+      <h3>📲 Enstale App la & Notifikasyon 🔔</h3>
+      <p>Mete Lakou sou ekran telefòn ou oswa PC ou.</p>
+      <ul>
+        <li><b>📲 Enstale Lakou:</b> Nan meni agoch la, klike <i>Enstale Lakou</i> pou mete l tankou yon vrè aplikasyon sou Android, iPhone, oswa PC.</li>
+        <li><b>🔔 Notif & 🎨 Anbyans:</b> Aktive <i>Notif</i> pou resevwa alèt menm lè app la fèmen, epi klike 🎨 pou chanje koulè sal la selon gou w!</li>
+      </ul>
+    </article>
+  </div>
+</div>
+
+<script>
+const SCENES=[
+  {
+    tab:'1. Antre & Sal',
+    title:'Antre nan Lakou & Chwazi Sal',
+    desc:'Chwazi non ou ak koulè limyè pa w la — pa bezwen kreye kont konplike.',
+    steps:[
+      'Ekri non ou epi glise ba koulè a pou chwazi limyè avatar ou.',
+      'Chanje sal piblik (🏡 Lakou, 🎶 Mizik, 🛰️ Teknoloji, 😂 Blag) nan meni agoch la (☰ sou telefòn).',
+      'Klike 🎨 anlè adwat pou chanje anbyans koulè nenpòt sal.'
+    ],
+    frames:[
+      {head:'🏡 Lakou · 4 moun sou liy',icons:['@','🗑️','🎨','🔍'],glow:2,body:'<div class="demo-sys">✦ Byenveni nan sal Lakou</div><div class="demo-bub demo-them"><b style="color:#a992ff;font-size:11px;display:block">Maya</b>Bonjou tout moun! 👋</div>',foot:'😊  @  Ekri yon mesaj…  GIF 📊 📷 🎤'},
+      {head:'🎶 Mizik · 6 moun sou liy',icons:['@','🗑️','🎨','🔍'],glow:2,body:'<div class="demo-sys">🎶 Anbyans Oseyan aplike</div><div class="demo-bub demo-me">Ki nouvo konpa nou ap koute jodi a? 🇭🇹🎶</div>',foot:'😊  @  Ekri yon mesaj…  GIF 📊 📷 🎤'}
+    ]
+  },
+  {
+    tab:'2. Efase & Restore',
+    title:'Modifye, Efase & Restore nan 5 minit',
+    desc:'Si ou efase yon mesaj pa erè, ou ka remete l nan plas li pandan 5 minit!',
+    steps:[
+      'Sou mesaj pa w, klike 🗑️ pou efase l — ti ikòn yo disparèt sou bulle mesaj la touswit.',
+      'Bouton 🗑️ Kòbèy anlè a limen ak chif 1.',
+      'Ouvri 🗑️ anlè a epi klike «↩ Restore» anvan 5 minit: mesaj la reparèt ak nòt «· restore»!'
+    ],
+    frames:[
+      {head:'🏡 Lakou',icons:['@','🗑️','🔍'],glow:-1,body:'<div class="demo-bub demo-me">Mwen voye rapò a deja!<div style="font-size:10px;text-align:right;opacity:.8">14:20 · ✏️ 🗑️</div></div>',foot:'Klike 🗑️ sou mesaj la…'},
+      {head:'🏡 Lakou',icons:['@','🗑️:1','🔍'],glow:1,body:'<div class="demo-bub demo-me" style="opacity:.6;font-style:italic">Mesaj sa a efase</div><div class="demo-sys">🗑️ 1 mesaj nan Kòbèy (rete 4:58 pou restore)</div>',foot:'Ouvri Kòbèy 🗑️ anlè a → klike ↩ Restore'},
+      {head:'🏡 Lakou',icons:['@','🗑️','🔍'],glow:-1,body:'<div class="demo-bub demo-me">Mwen voye rapò a deja!<div style="font-size:10px;text-align:right;opacity:.85">14:20 · restore</div></div>',foot:'✓ Mesaj ou restore nan plas li!'}
+    ]
+  },
+  {
+    tab:'3. @Mention',
+    title:'Site Moun ak @ & Sote sou Mention',
+    desc:'Site youn oswa plizyè moun san w pa bezwen tape non yo alamen.',
+    steps:[
+      'Klike sou bouton @ anba nan bwat ekri mesaj la.',
+      'Koche youn oswa plizyè moun nan sal la (egz: @Maya @Jean-Luc) epi klike «Ajoute nan mesaj».',
+      'Moun yo site a wè yon chif sou bouton @ anlè a — li klike sou li pou ale dirèkteman sou mesaj la!'
+    ],
+    frames:[
+      {head:'🏡 Lakou',icons:['@','🗑️','🔍'],glow:-1,body:'<div style="background:#17132b;border:1px solid var(--acc);padding:10px;border-radius:14px;font-size:12.5px"><div style="margin-bottom:6px">Chwazi moun pou site:</div><span style="background:hsl(265 90% 60%/.3);border:1px solid var(--acc);padding:3px 9px;border-radius:99px;margin-right:5px">✓ Maya</span><span style="background:hsl(265 90% 60%/.3);border:1px solid var(--acc);padding:3px 9px;border-radius:99px">✓ Jean-Luc</span></div>',foot:'😊 [@] @Maya @Jean-Luc nou la? ➤'},
+      {head:'🏡 Lakou',icons:['@:1','🗑️','🔍'],glow:0,body:'<div class="demo-bub demo-them"><b style="color:#7ce2ff;font-size:11px;display:block">Alex</b>@Maya @Jean-Luc nou la?</div><div class="demo-sys">🔔 Alex site w! Klike @ anlè pou ale sou mesaj la</div>',foot:'Klike @ anlè a → mesaj la klere!'}
+    ]
+  },
+  {
+    tab:'4. Foto, GIF & Vwa',
+    title:'Foto, GIF Anime & Mesaj Vokal',
+    desc:'Voye GIF anime dirèkteman nan rechèch oswa kòm fichye imaj .gif jiska 2 MB.',
+    steps:[
+      'Klike sou bouton GIF pou chèche yon GIF pa mo-kle (ri, bravo, fèt…) epi klike sou li pou l pati.',
+      'Oswa klike sou 📷 pou chwazi yon foto oswa yon fichye .gif anime (li rete anime!).',
+      'Pou vwa: kite bwat tèks la vid epi peze bouton mikwo 🎤 adwat la.'
+    ],
+    frames:[
+      {head:'😂 Blag',icons:['@','🗑️','🔍'],glow:-1,body:'<div style="background:#17132b;border:1px solid var(--line);padding:10px;border-radius:14px;font-size:12px">🔍 Chèche GIF: <b>bravo</b><div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:8px"><div style="background:#ffffff14;padding:14px 6px;text-align:center;border-radius:8px;border:1px solid var(--acc)">👏 GIF</div><div style="background:#ffffff14;padding:14px 6px;text-align:center;border-radius:8px">🎉 GIF</div><div style="background:#ffffff14;padding:14px 6px;text-align:center;border-radius:8px">😂 GIF</div></div></div>',foot:'Klike sou GIF la pou voye l touswit!'},
+      {head:'😂 Blag',icons:['@','🗑️','🔍'],glow:-1,body:'<div class="demo-bub demo-me">🎞️ [GIF Anime · Bravo 👏]</div><div class="demo-bub demo-them">↩ <b>Ou:</b> 🎞️ GIF<br>Hahaha trò bèl! 🔥</div>',foot:'🔴 0:04 Ap anrejistre vokal… ✕ ➤'}
+    ]
+  },
+  {
+    tab:'5. Sondaj Avanse',
+    title:'Sondaj Anonim/Piblik, Delè & Rezilta',
+    desc:'Kreye sondaj avèk kontwòl sou anonima, chanjman vòt, ak lè sondaj la fini.',
+    steps:[
+      'Klike sou 📊 epi chwazi 👀 Vòt piblik (non vizib) oswa 🔒 Vòt anonim (non kache).',
+      'Chwazi konbyen tan yon moun genyen pou chanje vòt li (0m, 1m, 3m, 5m) ak kilè sondaj la fini.',
+      'Lakou voye yon rapèl ⏰ anvan l fini, epi pibliye 🏁 Rezilta Final la bay tout patisipan yo!'
+    ],
+    frames:[
+      {head:'🏡 Lakou',icons:['@','🗑️','🔍'],glow:-1,body:'<div class="demo-bub demo-them" style="width:92%"><div style="font-size:10.5px;margin-bottom:4px"><span style="background:#ffffff1a;padding:2px 7px;border-radius:99px">🔒 Vòt anonim</span> <span style="background:#ffffff1a;padding:2px 7px;border-radius:99px">⏰ Fini 18:00</span></div><b>Ki lè nou fè reyinyon an?</b><div style="background:#7c5cff44;border:1px solid var(--acc);padding:6px 9px;border-radius:8px;margin-top:6px">A 7è diswa · 67% (4)</div><div style="background:#ffffff12;padding:6px 9px;border-radius:8px;margin-top:4px">A 8è diswa · 33% (2)</div><small style="opacity:.7;font-size:10.5px">6 vòt · 3 minit pou chanje vòt</small></div>',foot:'📊 Yon patisipan chanje repons li…'},
+      {head:'🏡 Lakou',icons:['@','🗑️','🔍'],glow:-1,body:'<div class="demo-sys">⏰ Rapèl: Sondaj la pral fini nan 1 minit!</div><div class="demo-sys" style="border:1px solid var(--acc);color:#fff">🏁 Rezilta sondaj «Ki lè nou fè reyinyon an?» — Chwa ki genyen: A 7è diswa (67% · 4/6 vòt)</div>',foot:'Tout patisipan resevwa rezilta final la!'}
+    ]
+  },
+  {
+    tab:'6. Sal Prive & App',
+    title:'Sal Prive 🔒 & Enstalasyon PWA 📲',
+    desc:'Kreye sal prive ak modpas, epi enstale Lakou sou telefòn ou ak notifikasyon.',
+    steps:[
+      'Ouvri meni agoch la epi klike «＋ Sal prive» (mete non, modpas opsyonèl, ak dire mesaj ⏳).',
+      'Klike 🔗 anlè a pou kopye lyen envitasyon sal prive a epi voye l bay zanmi w.',
+      'Klike «📲 Enstale Lakou» ak «🔕 Notif» nan meni agoch la pou resevwa alèt sou telefòn ou!'
+    ],
+    frames:[
+      {head:'🔒 Fanmi Mwen',icons:['⏳','✏️','🔗','🎨'],glow:2,body:'<div class="demo-sys">🔒 Sal prive pwoteje ak modpas</div><div class="demo-sys">⏳ Nouvo mesaj yo sou dire 24 èdtan</div><div class="demo-bub demo-me">Lyen envitasyon an kopye ✓</div>',foot:'📲 Enstale Lakou · 🔔 Push aktive ✓'}
+    ]
+  }
+];
+
+let curScene=0,curFrame=0,timer=null;
+const tabsBox=document.getElementById('tabs');
+SCENES.forEach((s,i)=>{
+  const b=document.createElement('button');
+  b.className='tab'+(i===0?' on':'');
+  b.textContent=s.tab;
+  b.onclick=()=>{selectScene(i)};
+  tabsBox.appendChild(b);
+});
+
+function renderStage(){
+  const s=SCENES[curScene],f=s.frames[curFrame%s.frames.length];
+  document.querySelectorAll('.tab').forEach((t,i)=>t.classList.toggle('on',i===curScene));
+  document.getElementById('stitle').textContent=s.title;
+  document.getElementById('sdesc').textContent=s.desc;
+  document.getElementById('pcount').textContent=`Chapit ${curScene+1} / ${SCENES.length} · Etap anime ${(curFrame%s.frames.length)+1}/${s.frames.length}`;
+  const stepsEl=document.getElementById('ssteps');
+  stepsEl.innerHTML='';
+  s.steps.forEach((st,idx)=>{
+    const li=document.createElement('li');
+    if(idx===(curFrame%s.steps.length))li.className='active';
+    li.innerHTML=`<span class="num">${idx+1}</span><span>${st}</span>`;
+    stepsEl.appendChild(li);
+  });
+  const iconsHtml=f.icons.map((ic,idx)=>{
+    const [lbl,cnt]=ic.split(':');
+    return `<span class="sicon${f.glow===idx?' glowing':''}">${lbl}${cnt?`<b class="sbadge">${cnt}</b>`:''}</span>`;
+  }).join('');
+  document.getElementById('stage').innerHTML=`
+    <div class="stage-head"><b>${f.head}</b><div class="stage-icons">${iconsHtml}</div></div>
+    <div class="stage-body">${f.body}</div>
+    <div class="stage-foot">${f.foot}</div>`;
+}
+
+function selectScene(i){
+  curScene=(i+SCENES.length)%SCENES.length;
+  curFrame=0;
+  renderStage();
+  resetTimer();
+}
+function resetTimer(){
+  clearInterval(timer);
+  timer=setInterval(()=>{
+    const s=SCENES[curScene];
+    curFrame++;
+    if(curFrame>=Math.max(s.frames.length,s.steps.length))curFrame=0;
+    renderStage();
+  },3600);
+}
+document.getElementById('prev').onclick=()=>selectScene(curScene-1);
+document.getElementById('next').onclick=()=>selectScene(curScene+1);
+selectScene(0);
+
+// Starfield background matching Lakou
+const cv=document.getElementById('sky'),cx=cv.getContext('2d');
+let W,H,D=Math.min(devicePixelRatio||1,2),stars=[];
+function resize(){W=cv.width=innerWidth*D;H=cv.height=innerHeight*D;stars=Array.from({length:55},()=>({x:Math.random()*W,y:Math.random()*H,vx:(Math.random()-.5)*.2*D,vy:(Math.random()-.5)*.2*D,r:(Math.random()*1.5+.5)*D,o:Math.random()*60}))}
+addEventListener('resize',resize);resize();
+(function loop(){
+  cx.clearRect(0,0,W,H);
+  for(const s of stars){s.x=(s.x+s.vx+W)%W;s.y=(s.y+s.vy+H)%H;cx.fillStyle=`hsla(${265+s.o},90%,78%,.7)`;cx.beginPath();cx.arc(s.x,s.y,s.r,0,6.283);cx.fill()}
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
