@@ -1,6 +1,9 @@
 // Lakou — chat room tan reyèl, san okenn depandans (Node 18+ sèlman)
 const http = require('http'), fs = require('fs'), path = require('path'), crypto = require('crypto'), os = require('os');
 const PORT = process.env.PORT || 3000;
+const ALLOW_PREVIEW_EMBED = process.env.LAKOU_ALLOW_EMBED === '1';
+const FRAME_CSP = ALLOW_PREVIEW_EMBED ? '' : "frame-ancestors 'none'; ";
+const FRAME_HEADERS = ALLOW_PREVIEW_EMBED ? {} : { 'X-Frame-Options': 'DENY' };
 const webpush = require('web-push');
 const VAPID_PUBLIC = process.env.VAPID_PUBLIC_KEY || '', VAPID_PRIVATE = process.env.VAPID_PRIVATE_KEY || '';
 if (VAPID_PUBLIC && VAPID_PRIVATE) webpush.setVapidDetails('mailto:admin@lakou-chat.onrender.com', VAPID_PUBLIC, VAPID_PRIVATE);
@@ -55,6 +58,122 @@ async function kvDel(key) { if (UP_URL) return redis(['DEL', key]); try { await 
 /* ---------- Eta ---------- */
 let rooms = {}, pushSubs = {}, seq = 1;
 const clients = new Map(); // id -> {id, res, name, hue, room, token, timer}
+const sessionTokens = new Map(); // id -> {token, name, hue, room, proofHash, expiresAt}
+const SESSION_TTL_MS = 30 * 60 * 1000;
+const PRESENCE_GRACE_MS = 28000;
+function rememberSession(c) {
+  sessionTokens.set(c.id, { token: c.token, name: c.name, hue: c.hue, room: c.room, proofHash: c.proofHash, expiresAt: Date.now() + SESSION_TTL_MS });
+  if (sessionTokens.size > 2000) {
+    for (const [id, saved] of sessionTokens) if (saved.expiresAt <= Date.now()) sessionTokens.delete(id);
+    if (sessionTokens.size > 2000) sessionTokens.delete(sessionTokens.keys().next().value);
+  }
+}
+/*
+ * A public presence ID is not a credential. Bind it to an HttpOnly browser
+ * proof before returning an SSE token, including for live/grace reconnects.
+ * Only salted-by-ID SHA-256 digests are persisted; never the browser cookie.
+ * This is a bounded browser identity, not an account or end-to-end encryption.
+ */
+const IDENTITY_TTL_MS = 90 * DAY, MAX_IDENTITIES = 10000;
+const identityOwners = new Map(); // id -> {hash, seen, pending?}
+let identityStoreReady = false, identityLoading = null, identityWrites = Promise.resolve();
+const proofDigest = (id, proof) => crypto.createHash('sha256').update(id + '\0' + proof).digest('hex');
+function sameDigest(a, b) {
+  if (!/^[a-f0-9]{64}$/.test(a || '') || !/^[a-f0-9]{64}$/.test(b || '')) return false;
+  return crypto.timingSafeEqual(Buffer.from(a, 'hex'), Buffer.from(b, 'hex'));
+}
+function getProofCookie(req) {
+  for (const part of String(req.headers.cookie || '').split(';')) {
+    const item = part.trim();
+    if (item.startsWith('lakou_proof=')) {
+      const value = item.slice('lakou_proof='.length);
+      return /^[a-f0-9]{64}$/.test(value) ? value : '';
+    }
+  }
+  return '';
+}
+async function ensureIdentityStore() {
+  if (identityStoreReady) return true;
+  if (!identityLoading) {
+    identityLoading = (async () => {
+      const raw = await kvGet('lakou-identities');
+      const rows = JSON.parse(raw || '[]');
+      if (!Array.isArray(rows)) throw new Error('Depo idantite a pa valab');
+      const now = Date.now();
+      for (const row of rows) {
+        if (!Array.isArray(row) || !/^[A-Za-z0-9_-]{1,40}$/.test(row[0] || '') || !/^[a-f0-9]{64}$/.test(row[1] || '') || !Number.isFinite(row[2])) throw new Error('Dosye idantite a pa valab');
+        if (now - row[2] <= IDENTITY_TTL_MS) identityOwners.set(row[0], { hash: row[1], seen: row[2] });
+      }
+      identityStoreReady = true;
+      return true;
+    })().finally(() => { identityLoading = null; });
+  }
+  try { return await identityLoading; }
+  catch (err) { console.error('Idantite pa chaje:', err.message); return false; }
+}
+function persistIdentities() {
+  // Serialize writes and take the snapshot when the write actually begins.
+  const task = identityWrites.then(() => kvSet('lakou-identities', JSON.stringify([...identityOwners].map(([id, x]) => [id, x.hash, x.seen]))));
+  identityWrites = task.catch(err => { console.error('Idantite pa sove:', err.message); });
+  return task;
+}
+async function claimIdentity(req, id) {
+  if (!await ensureIdentityStore()) return { error: 'unavailable' };
+  const now = Date.now(), live = clients.get(id), saved = sessionTokens.get(id);
+  const heldHash = live?.proofHash || (saved && saved.expiresAt > now ? saved.proofHash : '');
+  let record = identityOwners.get(id);
+  if (record && now - record.seen > IDENTITY_TTL_MS && !heldHash) { identityOwners.delete(id); record = null; }
+  let proof = getProofCookie(req), setCookie = '';
+  if (!record && !heldHash && !proof) {
+    proof = crypto.randomBytes(32).toString('hex');
+    const secure = ALLOW_PREVIEW_EMBED || req.socket.encrypted || String(req.headers['x-forwarded-proto'] || '').split(',')[0].trim().toLowerCase() === 'https';
+    // The explicitly enabled, disposable preview is embedded cross-site.
+    // Production remains SameSite=Lax and frame-denied by default.
+    const sameSite = ALLOW_PREVIEW_EMBED ? 'None' : 'Lax';
+    setCookie = `lakou_proof=${proof}; Path=/; Max-Age=31536000; HttpOnly; SameSite=${sameSite}${secure ? '; Secure' : ''}`;
+  }
+  const digest = proof ? proofDigest(id, proof) : '';
+  if ((record && !sameDigest(record.hash, digest)) || (heldHash && !sameDigest(heldHash, digest))) return { error: 'conflict' };
+  if (!record) {
+    for (const [key, value] of identityOwners) {
+      if (now - value.seen > IDENTITY_TTL_MS && !clients.has(key) && !(sessionTokens.get(key)?.expiresAt > now)) identityOwners.delete(key);
+    }
+    if (identityOwners.size >= MAX_IDENTITIES) return { error: 'unavailable' };
+    record = { hash: heldHash || digest, seen: now };
+    identityOwners.set(id, record);
+    record.pending = persistIdentities();
+  }
+  if (record.pending) {
+    const write = record.pending;
+    try { await write; }
+    catch {
+      if (identityOwners.get(id) === record) identityOwners.delete(id);
+      return { error: 'unavailable' };
+    } finally { if (record.pending === write) delete record.pending; }
+  }
+  if (now - record.seen >= DAY) {
+    record.seen = now;
+    persistIdentities().catch(() => {});
+  }
+  return { proofHash: record.hash, setCookie };
+}
+function resolveClient(id, tok) {
+  if (!id || !tok) return null;
+  const live = clients.get(id);
+  if (live) {
+    if (live.token !== tok || (rooms[live.room]?.blocked || []).includes(id)) return null;
+    rememberSession(live); return live;
+  }
+  const saved = sessionTokens.get(id);
+  if (saved && saved.expiresAt <= Date.now()) { sessionTokens.delete(id); return null; }
+  if (saved && saved.token === tok) {
+    const R = rooms[saved.room];
+    if (R && (R.blocked || []).includes(id)) return null;
+    saved.expiresAt = Date.now() + SESSION_TTL_MS;
+    return { id, res: null, name: saved.name, hue: saved.hue, room: saved.room, token: saved.token };
+  }
+  return null;
+}
 const seenClientMsgs = new Map();
 function isDupClientMsg(uid, cid) {
   if (typeof cid !== 'string' || !cid || cid.length > 64) return false;
@@ -235,6 +354,9 @@ async function load() {
     const s = JSON.parse(await kvGet('lakou-state') || 'null');
     if (s && s.rooms) { rooms = s.rooms; pushSubs = s.pushSubs || {}; seq = s.seq || 1; }
     let cleaned = false;
+    // Legacy subscriptions were not authenticated to their rooms. Re-register
+    // them after a verified hello before sending any private-room notifications.
+    for (const [ep, sub] of Object.entries(pushSubs)) if (sub?.authVersion !== 1) { delete pushSubs[ep]; cleaned = true; }
     for (const [id, R] of Object.entries(rooms)) {
       const expired = R.msgs.filter(m => m.expiresAt && m.expiresAt <= Date.now());
       if (expired.length) { expired.forEach(discardMedia); R.msgs = R.msgs.filter(m => !expired.includes(m)); cleaned = true; }
@@ -318,10 +440,14 @@ function addMsg(c, uid, text, replyTo, media, poll, gif) {
   sendPush(c.room, msg, tags); dirty();
 }
 
+function eligiblePush(s, room) {
+  const R = rooms[room];
+  return s && s.authVersion === 1 && s.room === room && !(R?.blocked || []).includes(s.id) && (PUBLIC.includes(room) || s.roomOwnerHash === (R?.ownerHash || ''));
+}
 function sendTargetedPush(room, targetUids, title, body) {
   if (!VAPID_PUBLIC || !VAPID_PRIVATE) return;
   for (const [ep, s] of Object.entries(pushSubs)) {
-    if (s.room !== room || !targetUids.has(s.id)) continue;
+    if (!eligiblePush(s, room) || !targetUids.has(s.id)) continue;
     const payload = JSON.stringify({ title, body, url: '/?sal=' + encodeURIComponent(room), tag: 'lakou-poll-' + room });
     webpush.sendNotification(s.subscription, payload, { TTL: 86400, urgency: 'high' }).catch(e => {
       if (e.statusCode === 404 || e.statusCode === 410) { delete pushSubs[ep]; dirty(); }
@@ -333,7 +459,7 @@ function sendTargetedPush(room, targetUids, title, body) {
 function sendPush(room, msg, tags = []) {
   if (!VAPID_PUBLIC || !VAPID_PRIVATE) return;
   for (const [ep, s] of Object.entries(pushSubs)) {
-    if (s.room !== room || s.id === msg.uid) continue;
+    if (!eligiblePush(s, room) || s.id === msg.uid) continue;
     const first = String(s.name || '').split(/\s+/)[0].toLocaleLowerCase();
     const slug = String(s.name || '').replace(/\s+/g, '-').toLocaleLowerCase();
     const mentioned = tags.includes(first) || tags.includes(slug);
@@ -412,8 +538,8 @@ const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, 'http://x'), q = url.searchParams;
 
   if (req.method === 'GET' && url.pathname === '/gif-search') {
-    const c = clients.get(q.get('id'));
-    if (!c || req.headers['x-lakou-token'] !== c.token) { res.writeHead(403); return res.end(); }
+    const c = resolveClient(q.get('id'), req.headers['x-lakou-token']);
+    if (!c) { res.writeHead(403); return res.end(); }
     const data = await searchGifs(q.get('q') || '');
     res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
     return res.end(JSON.stringify(data));
@@ -425,14 +551,20 @@ const server = http.createServer(async (req, res) => {
     let d; try { d = await body(req); } catch { res.writeHead(400); return res.end(); }
     const id = String(d.id || ''), room = String(d.room || '').toLowerCase(), sub = d.subscription;
     if (!/^[A-Za-z0-9_-]{6,80}$/.test(id) || !(PUBLIC.includes(room) || CODE.test(room)) || !sub || !validPushEndpoint(sub.endpoint) || !validPushKey(sub.keys?.p256dh, 65) || !validPushKey(sub.keys?.auth, 16)) { res.writeHead(400); return res.end(); }
+    const c = resolveClient(id, req.headers['x-lakou-token']);
+    if (!c || c.room !== room) { res.writeHead(403); return res.end(); }
     const now = Date.now(); for (const [ep, s] of Object.entries(pushSubs)) if (now - (Number(s.at) || 0) > PUSH_SUB_MAX_AGE) delete pushSubs[ep];
+    if (pushSubs[sub.endpoint] && pushSubs[sub.endpoint].id !== id) { res.writeHead(409); return res.end(); }
     if (!pushSubs[sub.endpoint] && Object.keys(pushSubs).length >= MAX_PUSH_SUBS) { res.writeHead(429); return res.end(); }
-    const name = String(d.name || '').replace(/[\u0000-\u001f\u007f]/g, '').trim().slice(0, 20);
-    pushSubs[sub.endpoint] = { id, name, room, subscription: sub, at: now }; dirty(); res.writeHead(204); return res.end();
+    pushSubs[sub.endpoint] = { id, name: c.name, room, subscription: sub, at: now, authVersion: 1, roomOwnerHash: rooms[room]?.ownerHash || '' }; dirty(); res.writeHead(204); return res.end();
   }
   if (req.method === 'POST' && url.pathname === '/push/unsubscribe') {
     let d; try { d = await body(req); } catch { res.writeHead(400); return res.end(); }
-    const endpoint = String(d.endpoint || ''), id = String(d.id || ''); if (validPushEndpoint(endpoint) && /^[A-Za-z0-9_-]{6,80}$/.test(id) && pushSubs[endpoint] && pushSubs[endpoint].id === id) { delete pushSubs[endpoint]; dirty(); } res.writeHead(204); return res.end();
+    const endpoint = String(d.endpoint || ''), id = String(d.id || '');
+    if (!validPushEndpoint(endpoint) || !/^[A-Za-z0-9_-]{6,80}$/.test(id)) { res.writeHead(400); return res.end(); }
+    if (!resolveClient(id, req.headers['x-lakou-token']) || (pushSubs[endpoint] && pushSubs[endpoint].id !== id)) { res.writeHead(403); return res.end(); }
+    if (pushSubs[endpoint]) { delete pushSubs[endpoint]; dirty(); }
+    res.writeHead(204); return res.end();
   }
 
   /* --- Koneksyon tan reyèl (SSE) --- */
@@ -442,11 +574,23 @@ const server = http.createServer(async (req, res) => {
     const hue = Math.abs(parseInt(q.get('hue')) || 0) % 360;
     const rq = (q.get('room') || '').toLowerCase();
     const room = PUBLIC.includes(rq) || CODE.test(rq) ? rq : 'lakou';
-    if (!id) { res.writeHead(400); return res.end(); }
+    if (!/^[A-Za-z0-9_-]{1,40}$/.test(id)) { res.writeHead(400); return res.end(); }
     const roomState = getRoom(room); purgeExpired(room);
-    if ((roomState.passHash) && !(accessTickets.get(q.get('ticket')) && accessTickets.get(q.get('ticket')).room === room && accessTickets.get(q.get('ticket')).expires > Date.now())) { res.writeHead(200, { 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-cache' }); send(res, 'locked', {}); res.end(); return; }
+    const ticketValid = () => !roomState.passHash || !!(accessTickets.get(q.get('ticket')) && accessTickets.get(q.get('ticket')).room === room && accessTickets.get(q.get('ticket')).expires > Date.now());
+    const locked = (cookie = '') => { res.writeHead(200, { 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-store', ...(cookie ? { 'Set-Cookie': cookie } : {}) }); send(res, 'locked', {}); res.end(); };
+    if (!ticketValid()) return locked();
     if ((roomState.blocked || []).includes(id)) { res.writeHead(403); return res.end('Aksè refize'); }
-    res.writeHead(200, { 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-cache, no-transform', 'X-Accel-Buffering': 'no', Connection: 'keep-alive' });
+    const identity = await claimIdentity(req, id);
+    if (res.destroyed) return;
+    if (identity.error) {
+      res.writeHead(200, { 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-store' });
+      send(res, identity.error === 'conflict' ? 'identity_conflict' : 'identity_unavailable', {});
+      return res.end();
+    }
+    // Authorization can change while a new identity is being persisted.
+    if (!ticketValid()) return locked(identity.setCookie);
+    if ((roomState.blocked || []).includes(id)) { res.writeHead(403, identity.setCookie ? { 'Set-Cookie': identity.setCookie } : {}); return res.end('Aksè refize'); }
+    res.writeHead(200, { 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-store, no-transform', 'X-Accel-Buffering': 'no', Connection: 'keep-alive', ...(identity.setCookie ? { 'Set-Cookie': identity.setCookie } : {}) });
     res.write('retry: 2000\n\n');
     const prev = clients.get(id);
     let isNew = true;
@@ -456,8 +600,12 @@ const server = http.createServer(async (req, res) => {
       isNew = prev.room !== room;
       if (isNew) { clients.delete(id); presence(prev.room, { type: 'leave', name: prev.name }); }
     }
+    // Reuse a live/grace token only after the independent browser proof passed.
+    // Once presence is gone, issue a fresh token instead of disclosing a cached one.
     const token = prev?.token || crypto.randomBytes(24).toString('hex');
-    clients.set(id, { id, res, name, hue, room, token });
+    const clientObj = { id, res, name, hue, room, token, proofHash: identity.proofHash };
+    clients.set(id, clientObj);
+    rememberSession(clientObj);
     const historyForViewer = getRoom(room).msgs.map(m => formatMsgFor(m, id));
     send(res, 'hello', { room, title: getRoom(room).title || '', ttl: getRoom(room).ttl || 0, history: historyForViewer, users: users(room), counts: counts(), token, lanIp: detectLanIp() });
     sendTrashList(id);
@@ -468,16 +616,17 @@ const server = http.createServer(async (req, res) => {
       const c = clients.get(id);
       if (!c || c.res !== res) return;
       c.res = null;
-      c.timer = setTimeout(() => { clients.delete(id); presence(room, { type: 'leave', name }); }, 4000);
+      rememberSession(c); // recovery starts when the SSE connection actually drops
+      c.timer = setTimeout(() => { clients.delete(id); presence(room, { type: 'leave', name }); }, PRESENCE_GRACE_MS);
     });
     return;
   }
 
   /* --- Voye foto / GIF anime / mesaj vokal --- */
   if (req.method === 'POST' && url.pathname === '/media') {
-    const c = clients.get(q.get('id')), kind = q.get('kind');
+    const c = resolveClient(q.get('id'), req.headers['x-lakou-token']), kind = q.get('kind');
     const type = (req.headers['content-type'] || '').split(';')[0].trim().toLowerCase();
-    if (!c || req.headers['x-lakou-token'] !== c.token) { res.writeHead(403); return res.end(); }
+    if (!c) { res.writeHead(403); return res.end(); }
     if (!TYPES[kind] || !TYPES[kind].includes(type)) { res.writeHead(415); return res.end(); }
     const maxBytes = (kind === 'image' && type === 'image/gif') ? MAX_GIF_MEDIA : MAX_MEDIA;
     let buf; try { buf = await raw(req, maxBytes); } catch { res.writeHead(413, { Connection: 'close' }); return res.end(); }
@@ -531,9 +680,9 @@ const server = http.createServer(async (req, res) => {
   /* --- Mesaj, ekri, reyaksyon, sondaj, restore --- */
   if (req.method === 'POST') {
     let d; try { d = await body(req); } catch { res.writeHead(400); return res.end(); }
-    const c = clients.get(d.id);
     const tok = req.headers['x-lakou-token'] || d.token;
-    if (!c || !tok || tok !== c.token) { res.writeHead(403); return res.end(); }
+    const c = resolveClient(d.id, tok);
+    if (!c) { res.writeHead(403); return res.end(); }
     if (url.pathname === '/ttl') {
       const R = getRoom(c.room), ttl = Number(d.ttl) || 0, owner = String(d.owner || ''); if (PUBLIC.includes(c.room) || !R.ownerHash || crypto.createHash('sha256').update(owner).digest('hex') !== R.ownerHash || ![0, 3600, 86400, 604800].includes(ttl)) { res.writeHead(403); return res.end(); }
       if (ttl) R.ttl = ttl; else delete R.ttl; R.at = Date.now(); broadcast(c.room, 'ttl', { ttl, by: c.name }); dirty();
@@ -664,7 +813,9 @@ const server = http.createServer(async (req, res) => {
       if (!R.ownerHash || crypto.createHash('sha256').update(owner).digest('hex') !== R.ownerHash) { res.writeHead(403); return res.end(); }
       if (target && target !== c.id) {
         R.blocked = R.blocked || []; if (!R.blocked.includes(target)) R.blocked.push(target); if (R.blocked.length > 100) R.blocked.shift();
-        const v = clients.get(target); if (v && v.room === c.room) { if (v.res) send(v.res, 'kicked', {}); setTimeout(() => { const z = clients.get(target); if (z && z.room === c.room) { if (z.res) z.res.end(); clearTimeout(z.timer); clients.delete(target); presence(c.room, { type: 'leave', name: z.name }); } }, 100); } dirty();
+        sessionTokens.delete(target);
+        for (const [ep, sub] of Object.entries(pushSubs)) if (sub.id === target && sub.room === c.room) delete pushSubs[ep];
+        const v = clients.get(target); if (v && v.room === c.room) { v.token = ''; if (v.res) send(v.res, 'kicked', {}); setTimeout(() => { const z = clients.get(target); if (z && z.room === c.room) { if (z.res) z.res.end(); clearTimeout(z.timer); clients.delete(target); presence(c.room, { type: 'leave', name: z.name }); } }, 100); } dirty();
       }
     } else if (url.pathname === '/rename') {
       const title = String(d.title || '').replace(/\s+/g, ' ').trim().slice(0, 30);
@@ -681,9 +832,12 @@ const server = http.createServer(async (req, res) => {
       broadcast(c.room, 'typing', { id: d.id, name: c.name });
     } else if (url.pathname === '/react') {
       const m = getRoom(c.room).msgs.find(m => m.id === d.msgId);
-      const e = String(d.emoji || '').slice(0, 8);
+      // Emoji can contain long ZWJ/skin-tone sequences. Define own keys safely,
+      // including legacy strings like "toString" or "__proto__".
+      const e = String(d.emoji || '').slice(0, 64);
       if (m && !m.deleted && e) {
-        const a = Object.hasOwn(m.reacts, e) ? m.reacts[e] : (m.reacts[e] = []);
+        if (!Object.hasOwn(m.reacts, e)) Object.defineProperty(m.reacts, e, { value: [], writable: true, enumerable: true, configurable: true });
+        const a = m.reacts[e];
         const i = a.indexOf(d.id);
         if (i >= 0) a.splice(i, 1); else a.push(d.id);
         if (!a.length) delete m.reacts[e];
@@ -694,9 +848,10 @@ const server = http.createServer(async (req, res) => {
     res.writeHead(204); return res.end();
   }
 
-  if (req.method === 'GET' && ['/manifest.json', '/sw.js', '/icon.svg', '/icon-192.png', '/icon-512.png'].includes(url.pathname)) {
-    const types = { '/manifest.json': 'application/manifest+json; charset=utf-8', '/sw.js': 'text/javascript; charset=utf-8', '/icon.svg': 'image/svg+xml', '/icon-192.png': 'image/png', '/icon-512.png': 'image/png' };
-    fs.readFile(path.join(__dirname, url.pathname.slice(1)), (err, data) => { if (err) { res.writeHead(404); return res.end(); } res.writeHead(200, { 'Content-Type': types[url.pathname], 'Cache-Control': url.pathname === '/sw.js' ? 'no-cache' : 'public, max-age=3600' }); res.end(data); }); return;
+  if (req.method === 'GET' && ['/manifest.json', '/sw.js', '/icon.svg', '/icon-192.png', '/icon-512.png', '/fonts/pjs-latin.woff2', '/fonts/pjs-latin-ext.woff2', '/emoji-data.js'].includes(url.pathname)) {
+    const types = { '/manifest.json': 'application/manifest+json; charset=utf-8', '/sw.js': 'text/javascript; charset=utf-8', '/icon.svg': 'image/svg+xml', '/icon-192.png': 'image/png', '/icon-512.png': 'image/png', '/fonts/pjs-latin.woff2': 'font/woff2', '/fonts/pjs-latin-ext.woff2': 'font/woff2', '/emoji-data.js': 'text/javascript; charset=utf-8' };
+    const cacheHdr = url.pathname === '/sw.js' ? 'no-cache' : url.pathname.startsWith('/fonts/') ? 'public, max-age=31536000, immutable' : 'public, max-age=3600';
+    fs.readFile(path.join(__dirname, url.pathname.slice(1)), (err, data) => { if (err) { res.writeHead(404); return res.end(); } res.writeHead(200, { 'Content-Type': types[url.pathname], 'Cache-Control': cacheHdr, 'X-Content-Type-Options': 'nosniff' }); res.end(data); }); return;
   }
 
   /* --- Sèvi medya --- */
@@ -731,8 +886,8 @@ const server = http.createServer(async (req, res) => {
       res.writeHead(200, {
         'Content-Type': 'text/html; charset=utf-8',
         'Cache-Control': 'public, max-age=300',
-        'Content-Security-Policy': "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; frame-ancestors 'none'; base-uri 'self'",
-        'X-Frame-Options': 'DENY',
+        'Content-Security-Policy': `default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data:; ${FRAME_CSP}base-uri 'self'`,
+        ...FRAME_HEADERS,
         'X-Content-Type-Options': 'nosniff',
         'Referrer-Policy': 'no-referrer'
       });
@@ -746,8 +901,8 @@ const server = http.createServer(async (req, res) => {
     res.writeHead(200, {
       'Content-Type': 'text/html; charset=utf-8',
       'Cache-Control': 'no-store',
-      'Content-Security-Policy': "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.tenor.com https://*.giphy.com https://*.klipy.com; media-src 'self' blob:; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'",
-      'X-Frame-Options': 'DENY',
+      'Content-Security-Policy': `default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https://*.tenor.com https://*.giphy.com https://*.klipy.com; media-src 'self' blob:; connect-src 'self'; ${FRAME_CSP}base-uri 'self'`,
+      ...FRAME_HEADERS,
       'X-Content-Type-Options': 'nosniff',
       'Referrer-Policy': 'no-referrer'
     });
@@ -756,4 +911,4 @@ const server = http.createServer(async (req, res) => {
 });
 
 load().then(() => server.listen(PORT, '0.0.0.0', () => console.log('Lakou ap koute sou pò ' + PORT)));
-for (const s of ['SIGTERM', 'SIGINT']) process.on(s, async () => { clearTimeout(saveT); await save(); process.exit(0); });
+for (const s of ['SIGTERM', 'SIGINT']) process.on(s, async () => { clearTimeout(saveT); await identityWrites; await save(); process.exit(0); });

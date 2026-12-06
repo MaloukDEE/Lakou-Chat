@@ -80,7 +80,7 @@ header .t small{color:var(--dim);font-size:12.5px;display:block;height:18px;over
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:260px}
 .quote b{display:block;font-size:11.5px;color:hsl(var(--qh) 95% 78%)}
 .big .txt{font-size:44px;line-height:1.1}
-.big .bub{background:none!important;border-color:transparent;box-shadow:none!important;padding:2px 4px}
+.big .bub{padding:2px 4px}
 .reacts{display:flex;gap:4px;flex-wrap:wrap;margin-top:4px}
 .reacts:empty{display:none}
 .reacts button{font-size:12.5px;padding:2px 8px;border-radius:99px;background:rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.14);animation:pop .35s cubic-bezier(.2,1.6,.4,1)}
@@ -220,9 +220,126 @@ body.rec .compose{display:none}body.rec #rec{display:flex}
 .trashdel{padding:6px 9px;border-radius:10px;background:#ff537522;color:#ff8ea3;font-size:12px;flex:none}
 @media(max-width:520px){header{gap:4px;padding:8px 10px}header .icon{width:33px;height:33px;border-radius:10px;font-size:14px}.pollgrid{grid-template-columns:1fr}}
 @media(max-width:430px){.compose{gap:3px;padding:4px}.compose .icon{width:30px;height:34px;flex:0 0 30px;font-size:14px}#send{width:38px;height:38px}}
+
+
+/* Lakou 1.26: molded glass approved in mockup v5. All assets are local. */
+@font-face{font-family:'Plus Jakarta Sans';src:url('/fonts/pjs-latin-ext.woff2') format('woff2');font-style:normal;font-weight:400 800;font-display:swap;unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1E00-1E9F,U+1EF2-1EFF}
+@font-face{font-family:'Plus Jakarta Sans';src:url('/fonts/pjs-latin.woff2') format('woff2');font-style:normal;font-weight:400 800;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+2191,U+2193,U+2212}
+:root{--bg:hsl(var(--h) 48% 5%);--ink:#f8fafd;--dim:hsl(var(--h) 24% 77%);--line:hsl(var(--h) 75% 70% / .18);--acc:hsl(var(--h) 94% 65%);--acc2:hsl(calc(var(--h) + 36) 90% 62%);--rim-hi:hsl(var(--h) 96% 78%);--rim-mid:hsl(var(--h) 85% 66%)}
+body{font-family:'Plus Jakarta Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;letter-spacing:-.012em}
+/* Surfaces use the same hue-relative glints, fill and deep inset molding as v5. */
+:where(.panel,.chip,.room,.addroom,.icon,.go,.compose,.bub,#bar,#emo,#atpop,#replying,#rec,#pill,#send,#recsend,.voice button,.reacts button,.pollopt,.sresult,.trashitem,.trashbtn,.trashdel,.atchip,.atgo,.gifitem,.moodchip,.msgtools button,.emotab,.emotile,.emoji-search,.emo-more,.card input:not([type=range]),.card select,.gifrow input){
+  --gh:var(--h);
+  border:0!important;
+  color:var(--ink);
+  background:radial-gradient(95% 95% at 96% 6%,hsl(var(--gh) 95% 74% / .17) 0%,transparent 40%),radial-gradient(95% 95% at 4% 95%,hsl(var(--gh) 92% 68% / .16) 0%,transparent 44%),linear-gradient(180deg,hsl(var(--gh) 48% 17% / .46) 0%,hsl(var(--gh) 44% 15% / .40) 50%,hsl(var(--gh) 54% 21% / .50) 100%)!important;
+  box-shadow:inset 0 0 0 1px hsl(var(--gh) 78% 66% / .22),inset 0 4px 7px hsl(var(--gh) 65% 4% / .64),inset 0 -3px 6px hsl(var(--gh) 65% 4% / .46),inset 4px 0 8px hsl(var(--gh) 65% 4% / .42),inset -4px 0 8px hsl(var(--gh) 65% 4% / .42),inset 0 -1.5px 1.5px hsl(var(--gh) 92% 68% / .38),inset 0 1.2px 1px hsl(var(--gh) 96% 78% / .34),0 10px 24px -8px rgba(0,0,0,.58),0 3px 8px rgba(0,0,0,.38)!important;
+  -webkit-backdrop-filter:blur(14px) saturate(160%);backdrop-filter:blur(14px) saturate(160%);
+}
+:where(.panel,.chip,.room,.addroom,.icon,.go,.compose,.bub,#bar,#emo,#atpop,#replying,#rec,#pill,#send,#recsend,.voice button,.reacts button,.pollopt,.sresult,.trashitem,.trashbtn,.trashdel,.atchip,.atgo,.gifitem,.moodchip,.msgtools button,.emotab,.emotile,.emo-more):before{
+  content:'';position:absolute;inset:0;border-radius:inherit;padding:1.5px;pointer-events:none;z-index:2;
+  background:conic-gradient(from 38deg at 50% 50%,hsl(var(--gh) 96% 78% / .92) 0deg,hsl(var(--gh) 82% 64% / .32) 38deg,hsl(var(--gh) 55% 42% / .16) 115deg,hsl(var(--gh) 85% 68% / .36) 172deg,hsl(var(--gh) 96% 76% / .84) 208deg,hsl(var(--gh) 78% 60% / .28) 248deg,hsl(var(--gh) 55% 40% / .16) 318deg,hsl(var(--gh) 96% 78% / .92) 360deg);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);mask-composite:exclude;
+}
+:where(.panel,.chip,.room,.addroom,.icon,.go,.compose,.bub,.sresult,.trashitem,.trashbtn,.trashdel,.atchip,.atgo,.gifitem,.moodchip,.msgtools button,.emotab,.emotile,.emo-more,.reacts button,.voice button,.pollopt){position:relative}
+.bub{--gh:var(--mh);isolation:isolate}
+.bub :where(.reacts button,.voice button,.pollopt,.msgtools button){--gh:var(--mh)}
+.row.me .bub{background:radial-gradient(90% 90% at 96% 6%,hsl(var(--mh) 96% 78% / .22),transparent 42%),linear-gradient(180deg,hsl(var(--mh) 82% 34% / .64),hsl(var(--mh) 86% 24% / .70))!important;color:#fff}
+.row .bub:hover{filter:brightness(1.08)}
+.row .bub > :not(.fracture){position:relative;z-index:3}
+.big .bub{padding:7px 11px!important}
+.who{color:hsl(var(--mh) 96% 82%)}
+.room.on,.atchip.on,.pollopt.selected,.emotab.on{outline:1.5px solid hsl(var(--gh) 96% 78% / .85);outline-offset:-2px}
+.moodchip{--gh:var(--mh)}
+.compose .icon{border-radius:12px}
+.compose:focus-within{outline:2px solid hsl(var(--h) 96% 78% / .7);outline-offset:2px}
+.card input:not([type=range]),.card select,.gifrow input{color:var(--ink);outline:none}
+.card input::placeholder,.gifrow input::placeholder{color:hsl(var(--h) 24% 78% / .75)}
+select option{color:#fff;background:hsl(var(--h) 52% 16%)}
+#modal,.modalx{background:hsl(var(--h) 55% 5% / .55)}
+#shade{background:hsl(var(--h) 55% 5% / .50)}
+#toast{background:linear-gradient(145deg,hsl(var(--h) 55% 22% / .94),hsl(var(--h) 54% 12% / .93));border-color:hsl(var(--h) 96% 78% / .42)}
+.orb{background:radial-gradient(circle at 30% 30%,hsl(var(--h) 96% 78%),var(--acc) 35%,var(--acc2) 75%,transparent)}
+input[type=range]::-webkit-slider-thumb{background:var(--rim-hi)}
+input[type=range]::-moz-range-thumb{background:var(--rim-hi)}
+.foot .chip{min-height:44px;display:flex;align-items:center;justify-content:center;gap:6px;text-decoration:none;text-align:center}
+.foot .chip svg{width:19px;height:19px;flex:none}
+svg.lakou-3d,#send svg,#recsend svg{width:20px;height:20px;color:hsl(var(--h) 96% 70%);filter:url(#onepay-3d);flex:none}
+#atbtn svg,#mentionsbtn svg{width:21px;height:21px}
+.icon svg{pointer-events:none}
+.emoji-svg-defs{position:absolute;width:0;height:0;overflow:hidden;pointer-events:none}
+/* Emoji picker */
+#emo{display:none;flex-direction:column;gap:7px;padding:11px;margin-bottom:9px;border-radius:20px;max-height:min(42dvh,380px);overflow:hidden}
+#emo.open{display:flex}
+.emo-head{display:flex;gap:8px;align-items:center}
+.emoji-search{position:relative;min-width:0;flex:1;padding:9px 12px;border-radius:12px;outline:0;color:var(--ink);font:inherit;font-size:14px}
+.emoji-search::placeholder{color:var(--dim)}
+.emo-close{width:34px;height:34px;border-radius:12px;flex:none}
+.emo-tabs{display:flex;gap:5px;overflow-x:auto;scrollbar-width:thin;padding:2px 1px 5px}
+.emotab{flex:0 0 37px;height:36px;border-radius:11px;font-size:19px}
+.emo-label{font-size:12px;font-weight:700;color:var(--dim);min-height:16px}
+.emo-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(40px,1fr));gap:5px;overflow-y:auto;overscroll-behavior:contain;min-height:90px;max-height:230px;padding:4px 3px 8px;align-content:start}
+.emotile{height:40px;min-width:0;border-radius:12px;font-family:'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif;font-size:23px;line-height:1;transition:transform .15s,filter .15s}
+.emotile:hover,.emotile:focus-visible{transform:translateY(-2px) scale(1.1);filter:drop-shadow(2px 4px 3px hsl(var(--h) 80% 7% / .8));z-index:3}
+.emo-empty{grid-column:1/-1;color:var(--dim);font-size:13px;text-align:center;padding:16px}
+.emo-more{grid-column:1/-1;border-radius:11px;padding:8px;font-size:12px}
+#bar button.plus{font-size:22px;line-height:1}
+/* Thermal shock: stable cracks when deleted; transition only on live change. */
+.row.deleted .bub{background:radial-gradient(90% 80% at 20% 20%,hsl(var(--mh) 80% 78% / .22),transparent 68%),linear-gradient(150deg,hsl(var(--mh) 45% 28% / .62),hsl(var(--mh) 45% 16% / .56))!important;overflow:hidden}
+.deletedtxt{opacity:.9;font-style:italic}
+.fracture{position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none;overflow:hidden;border-radius:inherit;color:hsl(var(--mh) 96% 82% / .82);filter:drop-shadow(0 0 2px hsl(var(--mh) 96% 72% / .5))}
+.fracture path,.fracture polyline{fill:none;stroke:currentColor;stroke-width:.8;vector-effect:non-scaling-stroke;stroke-linejoin:round}
+.fracture .faint{opacity:.65;stroke-width:.65}
+.row.crack-shock .bub{animation:glassShock .38s ease-out}
+.row.crack-shock .fracture{animation:crackAppear .42s ease-out}
+.fracture.healing{animation:crackHeal .65s ease-out forwards}
+@keyframes glassShock{0%{transform:translate(0)}18%{transform:translate(-3px,1px) rotate(-.6deg)}40%{transform:translate(3px,-1px) rotate(.5deg)}65%{transform:translate(-1px,1px)}100%{transform:none}}
+@keyframes crackAppear{from{opacity:0;transform:scale(.88)}to{opacity:1;transform:scale(1)}}
+@keyframes crackHeal{from{opacity:.85}to{opacity:0;filter:blur(4px);transform:scale(1.05)}}
+@media(max-width:760px){aside.panel{position:fixed}}
+@media(max-width:430px){.emo-grid{grid-template-columns:repeat(auto-fill,minmax(38px,1fr))}.foot .chip{font-size:12px}}
+@media(prefers-reduced-motion:reduce){.fracture.healing{animation-duration:.01ms}.row.crack-shock .bub,.row.crack-shock .fracture{animation:none}}
+#emo,#atpop,#replying,#rec,#send,#recsend{position:relative}
+#emo .emo-head,#emo .emo-tabs,#emo .emo-label{flex:0 0 auto}
+#emo .emo-grid{flex:1 1 auto;min-height:72px}
+#emo .emotab{height:36px;font-size:19px}
+#emo .emotile{height:40px;font-size:23px}
+#emo .emo-close{width:34px;height:34px;font-size:17px}
+#emo .emo-more{height:auto;font-size:12px}
+/* Keep the room title readable instead of squeezing it behind header buttons. */
+@media(max-width:520px){
+  header{flex-wrap:wrap;column-gap:3px;row-gap:6px}
+  header .t{flex:1 0 calc(100% - 38px);min-width:0}
+  header .t b{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  header .icon:not(#menu){width:min(33px,calc((100% - 24px)/9));height:33px;flex:0 0 min(33px,calc((100% - 24px)/9))}
+}
+
 </style>
 </head>
 <body>
+<svg class="emoji-svg-defs" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <filter id="onepay-3d" x="-25%" y="-25%" width="160%" height="165%"><feDropShadow dx="1.8" dy="3.2" stdDeviation="1.6" flood-color="#000000" flood-opacity=".82" result="shadow"/><feSpecularLighting in="SourceAlpha" surfaceScale="2.2" specularConstant=".5" specularExponent="22" lighting-color="#fff" result="spec"><fePointLight x="-40" y="-60" z="90"/></feSpecularLighting><feComposite in="spec" in2="SourceAlpha" operator="in" result="specMask"/><feMerge><feMergeNode in="shadow"/><feMergeNode in="SourceGraphic"/><feMergeNode in="specMask"/></feMerge></filter>
+    <symbol id="ico-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
+    <symbol id="ico-at" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M16 8v5a2.5 2.5 0 0 0 5 0v-1a9 9 0 1 0-3.8 7.4"/></symbol>
+    <symbol id="ico-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/></symbol>
+    <symbol id="ico-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="ico-edit" viewBox="0 0 24 24"><path d="m4 16 10.5-10.5 4 4L8 20H4v-4ZM13 7l4 4M14 20h6"/></symbol>
+    <symbol id="ico-link" viewBox="0 0 24 24"><path d="M9.5 14.5 14.5 9.5M8 16l-1.5 1.5a4 4 0 0 1-5.7-5.7l4-4a4 4 0 0 1 5.7 0M16 8l1.5-1.5a4 4 0 0 1 5.7 5.7l-4 4a4 4 0 0 1-5.7 0" transform="translate(-1 -1)"/></symbol>
+    <symbol id="ico-palette" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18h1.1a2.2 2.2 0 0 0 1.5-3.8 1.7 1.7 0 0 1 1.2-2.9H18a3 3 0 0 0 3-3C21 6.6 17 3 12 3Z"/><circle cx="7.5" cy="10" r=".8"/><circle cx="11" cy="7" r=".8"/><circle cx="15" cy="7.5" r=".8"/></symbol>
+    <symbol id="ico-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.2"/><path d="m15.2 15.2 4.3 4.3"/></symbol>
+    <symbol id="ico-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.7 2.7 0 0 1 5.2 1c0 2-2.7 2.2-2.7 4M12 17h.01"/></symbol>
+    <symbol id="ico-smile" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 10h.01M16 10h.01M8.5 15c1.8 2.1 5.2 2.1 7 0"/></symbol>
+    <symbol id="ico-chart" viewBox="0 0 24 24"><path d="M5 20V14M12 20V5M19 20V10"/></symbol>
+    <symbol id="ico-image" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="3"/><circle cx="9" cy="9.5" r="1.3"/><path d="m5.5 17 4.2-4.2 3.1 2.7 2.6-2.4 3.1 3.9"/></symbol>
+    <symbol id="ico-volume" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4ZM16 9c1.5 1.4 1.5 4.6 0 6M18.5 6.5c3 2.8 3 8.2 0 11"/></symbol>
+    <symbol id="ico-muted" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4ZM17 10l4 4M21 10l-4 4"/></symbol>
+    <symbol id="ico-bell" viewBox="0 0 24 24"><path d="M5 17h14l-1.5-2.5V10a5.5 5.5 0 1 0-11 0v4.5L5 17ZM10 20h4"/></symbol>
+    <symbol id="ico-install" viewBox="0 0 24 24"><path d="M5 17v3h14v-3M12 3v12M8 11l4 4 4-4"/></symbol>
+    <symbol id="ico-user" viewBox="0 0 24 24"><circle cx="12" cy="7.5" r="3.5"/><path d="M5 20v-1.5a7 7 0 0 1 14 0V20"/></symbol>
+  </defs>
+</svg>
+
 <canvas id="sky"></canvas><div class="glow"></div>
 
 <div id="gate">
@@ -246,6 +363,7 @@ body.rec .compose{display:none}body.rec #rec{display:flex}
       <button class="chip" id="mute">🔊 Son</button>
       <button class="chip" id="notif">🔕 Notif</button>
       <button class="chip" id="install">📲 Enstale Lakou</button>
+      <a class="chip" id="guidelink" href="/gid" aria-label="Gid Lakou">Gid Lakou</a>
       <button class="chip" id="out">Chanje non</button>
     </div>
   </aside>
@@ -269,11 +387,16 @@ body.rec .compose{display:none}body.rec #rec{display:flex}
     <footer>
       <div id="replying"><div></div><button aria-label="Anile">✕</button></div>
       <div id="atpop" role="region" aria-label="Site moun nan sal la"></div>
-      <div id="emo"></div>
+      <div id="emo" role="region" aria-label="Palèt emoji" aria-hidden="true">
+        <div class="emo-head"><input id="emoji-search" class="emoji-search" type="search" autocomplete="off" placeholder="Chèche emoji (kè, ri, fèt…)" aria-label="Chèche emoji"><button type="button" class="icon emo-close" id="emoji-close" aria-label="Fèmen palèt emoji">✕</button></div>
+        <div class="emo-tabs" id="emoji-tabs" aria-label="Kategori emoji"></div>
+        <div class="emo-label" id="emoji-label"></div>
+        <div class="emo-grid" id="emoji-grid" role="group" aria-label="Emoji disponib"></div>
+      </div>
       <div class="compose">
         <button class="icon" id="eb" aria-label="Emoji">😊</button>
         <button class="icon" id="atbtn" aria-label="Site moun" title="Chwazi moun pou site (@)">@</button>
-        <textarea id="tx" rows="1" placeholder="Ekri yon mesaj…" maxlength="1000"></textarea>
+        <textarea id="tx" rows="1" placeholder="Mesaj…" aria-label="Ekri yon mesaj" maxlength="1000"></textarea>
         <button class="icon" id="gifbtn" aria-label="Voye GIF" title="Chèche oswa voye GIF anime">GIF</button>
         <button class="icon" id="pollbtn" aria-label="Kreye yon sondaj" title="Kreye yon sondaj">📊</button>
         <button class="icon" id="pb" aria-label="Voye yon foto oswa GIF">📷</button>
@@ -380,9 +503,16 @@ body.rec .compose{display:none}body.rec #rec{display:flex}
 <div id="lb"><img alt="Foto an gran"></div>
 <div id="toast" role="status"></div>
 
+<script src="/emoji-data.js"></script>
 <script>
 if('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('/sw.js').catch(()=>{});
 const $=s=>document.querySelector(s), el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const SVG_NS='http://www.w3.org/2000/svg';
+function iconNode(name){const svg=document.createElementNS(SVG_NS,'svg');svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('aria-hidden','true');svg.setAttribute('fill','none');svg.setAttribute('stroke','currentColor');svg.setAttribute('stroke-width','2.6');svg.setAttribute('stroke-linecap','round');svg.setAttribute('stroke-linejoin','round');svg.classList.add('lakou-3d');const use=document.createElementNS(SVG_NS,'use');use.setAttribute('href','#ico-'+name);svg.append(use);return svg}
+function setButtonIcon(selector,name){const b=$(selector);if(!b)return;const badges=[...b.querySelectorAll('.badge')];b.replaceChildren(iconNode(name),...badges)}
+[['#menu','menu'],['#mentionsbtn','at'],['#trashbtn','trash'],['#ttlbtn','clock'],['#ren','edit'],['#invite','link'],['#moodbtn','palette'],['#find','search'],['header a[href="/gid"]','help'],['#eb','smile'],['#atbtn','at'],['#pollbtn','chart'],['#pb','image']].forEach(([s,n])=>setButtonIcon(s,n));
+function setSideLabel(selector,name,text){const b=$(selector);if(!b)return;b.replaceChildren(iconNode(name),document.createTextNode(text))}
+setSideLabel('#install','install','Enstale');setSideLabel('#guidelink','help','Gid Lakou');setSideLabel('#out','user','Chanje non');
 const ROOMS={lakou:['🏡','Lakou','Tout moun byenveni'],mizik:['🎶','Mizik','Konpa, rap, rasin…'],tek:['🛰️','Teknoloji','Kòd, lide, avni'],blag:['😂','Blag','Vin ri ak nou']};
 let priv=[];try{priv=JSON.parse(localStorage.lpriv||'[]').filter(c=>/^[a-z0-9]{4,12}$/.test(c))}catch{}
 let pendingTitle=null,titles={},roomTtls={};let owners={};try{owners=JSON.parse(localStorage.lowners||'{}')||{}}catch{}try{titles=JSON.parse(localStorage.ltitles||'{}')||{}}catch{}
@@ -393,8 +523,10 @@ const label=m=>m.poll?('📊 '+m.poll.question):m.gif?'🎞️ GIF anime':m.medi
 const fmt=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
 const EMO='😀 😂 🥹 😍 😎 🤔 😮 😢 😡 🙏 👏 🙌 💪 👍 ❤️ 🔥 ✨ 🎉 🎶 🌴 🇭🇹 🚀 💯 👀'.split(' ');
 const QUICK=['❤️','😂','🔥','👏','😮'];
-const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
-let me={id:localStorage.lid||(localStorage.lid=Math.random().toString(36).slice(2)+Date.now().toString(36)),name:'',hue:265};
+const motionReduced=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
+function newClientId(){try{return [...crypto.getRandomValues(new Uint8Array(16))].map(x=>x.toString(16).padStart(2,'0')).join('')}catch{return Math.random().toString(36).slice(2)+Date.now().toString(36)}}
+if(!/^[A-Za-z0-9_-]{1,40}$/.test(localStorage.lid||''))localStorage.lid=newClientId();
+let me={id:localStorage.lid,name:'',hue:265};
 let tickets={};try{tickets=JSON.parse(sessionStorage.ltickets||'{}')||{}}catch{}
 let room='lakou',es=null,msgs=new Map(),last=null,replyTo=null,unread=0,typers=new Map(),people=[],fresh=false;
 let muted=localStorage.lmute==='1';
@@ -416,6 +548,7 @@ const sfx={
   join(){[523.25,659.25,783.99,1046.5].forEach((f,i)=>tone(f,i*.07,.7,'sine',.06))},
   leave(){tone(520,0,.3,'sine',.05,260)},
   react(){tone(700,0,.09,'triangle',.1,1400)},
+  crack(){if(motionReduced())return;tone(1850,0,.12,'triangle',.045,620);tone(1180,.045,.18,'sine',.035,310);tone(2600,.075,.09,'sine',.02,780)},
   tap(){tone(300,0,.05,'sine',.05,200)},
   enter(){[261.6,392,523.25,659.25,987.8].forEach((f,i)=>tone(f,i*.09,1.3,'sine',.07));tone(80,0,1.2,'sine',.14,40)}
 };
@@ -426,9 +559,9 @@ function size(){W=cv.width=innerWidth*D;H=cv.height=innerHeight*D;const n=Math.m
   stars=Array.from({length:n},()=>({x:Math.random()*W,y:Math.random()*H,vx:(Math.random()-.5)*.25*D,vy:(Math.random()-.5)*.25*D,r:(Math.random()*1.6+.5)*D,o:Math.random()*60}))}
 addEventListener('resize',size);size();
 addEventListener('pointermove',e=>{mx=e.clientX*D;my=e.clientY*D});
-function burst(x,y,h,n=22){if(reduce)return;for(let i=0;i<n;i++){const a=Math.random()*6.283,s=(Math.random()*5+1.5)*D;
+function burst(x,y,h,n=22){if(motionReduced())return;for(let i=0;i<n;i++){const a=Math.random()*6.283,s=(Math.random()*5+1.5)*D;
   sparks.push({x:x*D,y:y*D,vx:Math.cos(a)*s,vy:Math.sin(a)*s-2*D,l:1,h:h+Math.random()*60,r:(Math.random()*2.5+1)*D})}}
-function ring(x,y,h){if(!reduce)rings.push({x:x*D,y:y*D,r:0,l:1,h})}
+function ring(x,y,h){if(!motionReduced())rings.push({x:x*D,y:y*D,r:0,l:1,h})}
 function frame(){
   cx.clearRect(0,0,W,H);const h=me.hue,R=130*D;
   for(const s of stars){s.x+=s.vx;s.y+=s.vy;if(s.x<0)s.x=W;if(s.x>W)s.x=0;if(s.y<0)s.y=H;if(s.y>H)s.y=0;
@@ -455,15 +588,15 @@ if(localStorage.lname){$('#nm').value=localStorage.lname;$('#nm').oninput({targe
 if(localStorage.lhue){$('#hue').value=localStorage.lhue;setHue(localStorage.lhue)}
 $('#join').onsubmit=e=>{e.preventDefault();
   me.name=$('#nm').value.trim().slice(0,20);if(!me.name)return;
-  localStorage.lname=me.name;localStorage.lhue=me.hue;
+  localStorage.lname=me.name;localStorage.lhue=me.hue;applyMood();
   try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch{}
   sfx.enter();burst(innerWidth/2,innerHeight/2,me.hue,70);ring(innerWidth/2,innerHeight/2,me.hue);
   $('#gate').classList.add('gone');connect();if(innerWidth>760)$('#tx').focus()};
 let installPrompt=null;const installed=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;if(installed())$('#install').style.display='none';addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e});$('#install').onclick=async()=>{if(installPrompt){installPrompt.prompt();await installPrompt.userChoice;installPrompt=null;return}$('#installhelp').classList.add('open')};$('#installclose').onclick=()=>$('#installhelp').classList.remove('open');$('#installhelp').onclick=e=>{if(e.target.id==='installhelp')$('#installhelp').classList.remove('open')};addEventListener('appinstalled',()=>{$('#install').style.display='none';toast('Lakou enstale sou aparèy ou ✓')});
-$('#out').onclick=()=>{if(es)es.close();es=null;$('#gate').classList.remove('gone');document.body.classList.remove('nav');$('#nm').focus()};
+$('#out').onclick=()=>{if(es)es.close();es=null;sessionToken='';authorizedRoom='';settleHello(null,false);closeEmojiPicker();$('#gate').classList.remove('gone');document.body.classList.remove('nav');$('#nm').focus()};
 
 /* ---------- Rezo ---------- */
-let sessionToken='',lanIp='',mentionLog=[],trashItems=[],trashTicker=null,selectedAt=new Set();
+let sessionToken='',lanIp='',mentionLog=[],trashItems=[],trashTicker=null,selectedAt=new Set(),identityConflictId='',identityConflictTries=0;
 try{mentionLog=JSON.parse(sessionStorage.lmentions||'[]')||[]}catch{}
 function saveMentions(){try{sessionStorage.lmentions=JSON.stringify(mentionLog.slice(0,40))}catch{}updateMentionBadge()}
 function updateMentionBadge(){const n=mentionLog.filter(x=>x.room===room&&!x.seen).length;$('#mbadge').textContent=n?String(n):''}
@@ -471,40 +604,99 @@ function updateTrashBadge(){const now=Date.now();trashItems=trashItems.filter(x=
 
 function connect(){
   if(es)es.close();fresh=true;
-  es=new EventSource(`events?id=${me.id}&name=${encodeURIComponent(me.name)}&hue=${me.hue}&room=${room}${tickets[room]?'&ticket='+tickets[room]:''}`);
-  es.addEventListener('hello',e=>{const d=JSON.parse(e.data);if(d.token)sessionToken=d.token;if(d.lanIp)lanIp=d.lanIp;if(!ROOMS[room]){if(pendingTitle&&pendingTitle.room===room&&!d.title){post('rename',{title:pendingTitle.title})}else{setTitle(room,d.title);head();drawRooms(lastCounts)}pendingTitle=null}roomTtls[room]=Number(d.ttl)||0;$('#ttlvalue').value=String(roomTtls[room]);$('#list').innerHTML='';msgs.clear();last=null;typers.clear();
+  const sourceRoom=room;const source=es=new EventSource(`events?id=${me.id}&name=${encodeURIComponent(me.name)}&hue=${me.hue}&room=${room}${tickets[room]?'&ticket='+tickets[room]:''}`);
+  const on=(event,fn)=>source.addEventListener(event,e=>{if(source===es&&sourceRoom===room)fn(e)});
+  on('hello',e=>{if(source!==es||sourceRoom!==room)return;identityConflictId='';identityConflictTries=0;const d=JSON.parse(e.data);if(d.token){sessionToken=d.token;authorizedRoom=d.room;settleHello(sourceRoom,true)}if(d.lanIp)lanIp=d.lanIp;if(!ROOMS[room]){if(pendingTitle&&pendingTitle.room===room&&!d.title){post('rename',{title:pendingTitle.title})}else{setTitle(room,d.title);head();drawRooms(lastCounts)}pendingTitle=null}roomTtls[room]=Number(d.ttl)||0;$('#ttlvalue').value=String(roomTtls[room]);$('#list').innerHTML='';msgs.clear();last=null;typers.clear();
     sysMsg(`${info(room)[0]} Byenveni nan ${ROOMS[room]?'sal ':''}${info(room)[1]} — ${info(room)[2]}`);
     d.history.forEach(m=>addMsg(m,true));if(notif)bindPushRoom();setPeople(d.users);setCounts(d.counts);updateMentionBadge();bottom(true);fresh=false});
-  es.addEventListener('msg',e=>{const m=JSON.parse(e.data),near=atBottom();addMsg(m);
+  on('msg',e=>{const m=JSON.parse(e.data),near=atBottom();addMsg(m);
     typers.delete(m.uid);sub();
     if(m.uid===me.id||near)bottom();else{unread++;$('#pill').style.display='block';$('#pill').textContent=`↓ ${unread} nouvo mesaj`}
     if(m.uid!==me.id){sfx.recv();const r=msgs.get(m.id).row.getBoundingClientRect();ring(r.left+20,r.top+r.height/2,m.hue);if(document.hidden){unreadTitle(1);notify(m)}}});
-  es.addEventListener('mention',e=>{const d=JSON.parse(e.data);sfx.mention();
+  on('mention',e=>{const d=JSON.parse(e.data);sfx.mention();
     mentionLog.unshift({msgId:d.msgId,from:d.from,text:d.text,ts:d.ts||Date.now(),room,seen:false});
     if(mentionLog.length>40)mentionLog.length=40;saveMentions();renderMentions();
     toast(`🔔 ${d.from} site w! (Klike @ anlè pou wè l)`);if(document.hidden){unreadTitle(1);notify({name:d.from,text:d.text})}});
-  es.addEventListener('presence',e=>{const d=JSON.parse(e.data);setPeople(d.users);if($('#atpop').classList.contains('open'))renderAtPop();
+  on('presence',e=>{const d=JSON.parse(e.data);setPeople(d.users);if($('#atpop').classList.contains('open'))renderAtPop();
     if(d.note&&d.note.id!==me.id&&!fresh){const j=d.note.type==='join';sysMsg(j?`✦ ${d.note.name} fèk antre`:`${d.note.name} soti`);j?sfx.join():sfx.leave();if(atBottom())bottom()}});
-  es.addEventListener('locked',async()=>{es.close();const pw=prompt('Sal sa a gen modpas. Antre modpas la:');if(!pw)return;try{const r=await fetch('/access',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({room,password:pw})});if(!r.ok)throw Error();tickets[room]=(await r.json()).ticket;sessionStorage.ltickets=JSON.stringify(tickets);connect()}catch{toast('Modpas la pa bon')}});
-  es.addEventListener('kicked',()=>{es.close();es=null;toast('Pwopriyetè sal la retire ou');go('lakou')});
-  es.addEventListener('change',e=>{const d=JSON.parse(e.data),r=msgs.get(d.msg.id);if(!r)return;r.data=d.msg;rebuildMsgBub(r)});
-  es.addEventListener('trash',e=>{const d=JSON.parse(e.data);trashItems=Array.isArray(d.items)?d.items:[];updateTrashBadge();renderTrash()});
-  es.addEventListener('ttl',e=>{const d=JSON.parse(e.data);roomTtls[room]=Number(d.ttl)||0;sysMsg(d.ttl?'⏳ '+d.by+' mete nouvo mesaj yo sou dire '+(d.ttl/3600>=24?(d.ttl/86400)+' jou':(d.ttl/3600)+' èdtan'):'⏳ '+d.by+' retire dire tanporè a');sfx.react()});
-  es.addEventListener('gone',e=>{const {msgId}=JSON.parse(e.data),r=msgs.get(msgId);if(r){r.row.remove();msgs.delete(msgId)}});
-  es.addEventListener('poll',e=>{const d=JSON.parse(e.data),r=msgs.get(d.msgId);if(!r)return;r.data.poll=d.poll;const old=r.row.querySelector('.poll');if(old)old.replaceWith(pollEl(r.data));sfx.react()});
-  es.addEventListener('pollnotice',e=>{const d=JSON.parse(e.data);sysMsg(d.text);if(atBottom())bottom();if(d.concerned){sfx.mention();toast(d.text);if(document.hidden){unreadTitle(1);notify({name:'📊 Sondaj',text:d.text})}}else sfx.react()});
-  es.addEventListener('title',e=>{const d=JSON.parse(e.data);setTitle(room,d.title);head();drawRooms(lastCounts);sysMsg(d.title?`✏️ ${d.by} bay sal la non «${d.title}»`:`✏️ ${d.by} retire non sal la`);sfx.react();if(atBottom())bottom()});
-  es.addEventListener('counts',e=>setCounts(JSON.parse(e.data)));
-  es.addEventListener('typing',e=>{const d=JSON.parse(e.data);if(d.id===me.id)return;clearTimeout(typers.get(d.id)?.t);
+  on('identity_conflict',()=>{
+    source.close();sessionToken='';authorizedRoom='';settleHello(sourceRoom,false);
+    if(identityConflictId!==me.id){identityConflictId=me.id;identityConflictTries=0}
+    if(++identityConflictTries<2){setTimeout(()=>{if(es===source&&room===sourceRoom)connect()},300);return}
+    // A missing/changed cookie cannot recover the previous ID. Start a fresh
+    // identity rather than exposing another browser's messages or trash.
+    me.id=localStorage.lid=newClientId();identityConflictId='';identityConflictTries=0;
+    toast('Sesyon aparèy la chanje: ansyen mesaj yo pa anba nouvo idantite a.');connect();
+  });
+  on('identity_unavailable',()=>{source.close();sessionToken='';authorizedRoom='';settleHello(sourceRoom,false);toast('Sèvè a pa ka verifye sesyon an; eseye ankò pita.');setTimeout(()=>{if(es===source&&room===sourceRoom)connect()},10000)});
+  on('locked',async()=>{if(source!==es)return;source.close();settleHello(sourceRoom,false);const pw=prompt('Sal sa a gen modpas. Antre modpas la:');if(!pw)return;try{const r=await fetch('/access',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({room:sourceRoom,password:pw})});if(!r.ok)throw Error();const access=await r.json();if(source!==es||sourceRoom!==room)return;tickets[sourceRoom]=access.ticket;sessionStorage.ltickets=JSON.stringify(tickets);connect()}catch{if(source===es&&sourceRoom===room)toast('Modpas la pa bon')}});
+  on('kicked',()=>{if(source!==es)return;source.close();settleHello(sourceRoom,false);toast('Pwopriyetè sal la retire ou');if(room!=='lakou')go('lakou');else{es=null;authorizedRoom=''}});
+  on('change',e=>{
+    const d=JSON.parse(e.data),r=msgs.get(d.msg.id);if(!r)return;
+    const wasDeleted=!!r.data.deleted;r.data=d.msg;rebuildMsgBub(r);
+    if(!wasDeleted&&d.msg.deleted){
+      r.row.classList.remove('crack-shock');void r.row.offsetWidth;r.row.classList.add('crack-shock');
+      setTimeout(()=>r.row.classList.remove('crack-shock'),450);sfx.crack();
+      const box=r.row.getBoundingClientRect();burst(box.left+box.width/2,box.top+box.height/2,d.msg.hue,12);
+    }else if(wasDeleted&&!d.msg.deleted){
+      const bub=r.row.querySelector('.bub'),f=makeFracture();f.classList.add('healing');bub.append(f);setTimeout(()=>f.remove(),680);
+    }
+  });
+  on('trash',e=>{const d=JSON.parse(e.data);trashItems=Array.isArray(d.items)?d.items:[];updateTrashBadge();renderTrash()});
+  on('ttl',e=>{const d=JSON.parse(e.data);roomTtls[room]=Number(d.ttl)||0;sysMsg(d.ttl?'⏳ '+d.by+' mete nouvo mesaj yo sou dire '+(d.ttl/3600>=24?(d.ttl/86400)+' jou':(d.ttl/3600)+' èdtan'):'⏳ '+d.by+' retire dire tanporè a');sfx.react()});
+  on('gone',e=>{const {msgId}=JSON.parse(e.data),r=msgs.get(msgId);if(r){r.row.remove();msgs.delete(msgId)}});
+  on('poll',e=>{const d=JSON.parse(e.data),r=msgs.get(d.msgId);if(!r)return;r.data.poll=d.poll;const old=r.row.querySelector('.poll');if(old)old.replaceWith(pollEl(r.data));sfx.react()});
+  on('pollnotice',e=>{const d=JSON.parse(e.data);sysMsg(d.text);if(atBottom())bottom();if(d.concerned){sfx.mention();toast(d.text);if(document.hidden){unreadTitle(1);notify({name:'📊 Sondaj',text:d.text})}}else sfx.react()});
+  on('title',e=>{const d=JSON.parse(e.data);setTitle(room,d.title);head();drawRooms(lastCounts);sysMsg(d.title?`✏️ ${d.by} bay sal la non «${d.title}»`:`✏️ ${d.by} retire non sal la`);sfx.react();if(atBottom())bottom()});
+  on('counts',e=>setCounts(JSON.parse(e.data)));
+  on('typing',e=>{const d=JSON.parse(e.data);if(d.id===me.id)return;clearTimeout(typers.get(d.id)?.t);
     typers.set(d.id,{name:d.name,t:setTimeout(()=>{typers.delete(d.id);sub()},3000)});sub()});
-  es.addEventListener('react',e=>{const d=JSON.parse(e.data),m=msgs.get(d.msgId);if(!m)return;m.data.reacts=d.reacts;drawReacts(m);
+  on('react',e=>{const d=JSON.parse(e.data),m=msgs.get(d.msgId);if(!m)return;m.data.reacts=d.reacts;drawReacts(m);
     if(d.added){sfx.react();const r=m.row.getBoundingClientRect();burst(r.left+r.width/2,r.bottom,m.data.hue,10)}});
 }
+/* Wait for a fresh server hello without putting the session token in a URL. */
+let authorizedRoom='',helloWaiters=new Set(),refreshing=null,refreshingRoom='';
+function waitForHello(target,ms=12000){
+  return new Promise(resolve=>{
+    const item={target,resolve:null,timer:null};
+    item.resolve=ok=>{clearTimeout(item.timer);helloWaiters.delete(item);resolve(ok)};
+    item.timer=setTimeout(()=>item.resolve(false),ms);helloWaiters.add(item);
+  });
+}
+function settleHello(target,ok){for(const item of [...helloWaiters])if(!target||item.target===target)item.resolve(ok)}
+function reconnectForSend(target){
+  if(target!==room||!me.name)return Promise.resolve(false);
+  if(refreshing&&refreshingRoom===target)return refreshing;
+  const next=waitForHello(target);refreshingRoom=target;
+  let wrapped;wrapped=next.finally(()=>{if(refreshing===wrapped){refreshing=null;refreshingRoom=''}});refreshing=wrapped;
+  try{connect()}catch{settleHello(target,false)}
+  return wrapped;
+}
 const genMsgId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
-const post=(p,b)=>{const payload=(p==='send'||p==='gif'||p==='poll')?{id:me.id,clientMsgId:b?.clientMsgId||genMsgId(),...b}:{id:me.id,...b};return fetch(p,{method:'POST',headers:{'Content-Type':'application/json','X-Lakou-Token':sessionToken},body:JSON.stringify(payload)}).catch(()=>{});};
+async function post(p,b){
+  const target=room;
+  const payload=(p==='send'||p==='gif'||p==='poll')?{id:me.id,clientMsgId:b?.clientMsgId||genMsgId(),...b}:{id:me.id,...b};
+  // Never send a draft to the previous room while its new SSE hello is pending.
+  if(authorizedRoom!==target){const ok=await waitForHello(target);if(!ok||room!==target)return}
+  const sendOnce=()=>fetch(p,{method:'POST',headers:{'Content-Type':'application/json','X-Lakou-Token':sessionToken},body:JSON.stringify(payload)}).catch(()=>undefined);
+  let response=await sendOnce();
+  // A 403 may mean the mobile browser woke with an expired token. Retry once,
+  // only after hello and with the SAME clientMsgId so the server deduplicates.
+  if(p==='send'&&response?.status===403&&room===target&&await reconnectForSend(target)&&room===target&&authorizedRoom===target)response=await sendOnce();
+  return response;
+}
+let lastWakeReconnect=0;
+function reconnectOnWake(){
+  if(!me.name||!$('#gate').classList.contains('gone')||document.hidden)return;
+  const now=Date.now();if(now-lastWakeReconnect<800)return;lastWakeReconnect=now;
+  connect();
+}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)reconnectOnWake()});
+addEventListener('pageshow',e=>{if(e.persisted||(es&&es.readyState!==EventSource.OPEN))reconnectOnWake()});
+addEventListener('online',reconnectOnWake);
 
 /* ---------- Bò kote ---------- */
-function go(k){document.body.classList.remove('nav');if(k===room)return;room=k;selectedAt.clear();$('#atpop').classList.remove('open');sfx.tap();applyMood();cancelReply();head();drawRooms(lastCounts);updateMentionBadge();if(es)connect()}
+function go(k){document.body.classList.remove('nav');if(k===room)return;settleHello(null,false);authorizedRoom='';closeEmojiPicker();room=k;selectedAt.clear();$('#atpop').classList.remove('open');sfx.tap();applyMood();cancelReply();head();drawRooms(lastCounts);updateMentionBadge();if(es)connect()}
 function drawRooms(c={}){const box=$('#rooms');box.innerHTML='';for(const k of [...Object.keys(ROOMS),...priv]){const b=el('button','room'+(k===room?' on':'')),i=info(k);
   b.append(el('i','',i[0]),el('b','',i[1]),el('small','',c[k]?c[k]+' ●':''));
   if(!ROOMS[k]){const x=el('span','x','✕');x.title='Retire sal sa a nan lis la';x.onclick=e=>{e.stopPropagation();priv=priv.filter(p=>p!==k);savePriv();if(room===k)go('lakou');else drawRooms(lastCounts)};b.append(x)}
@@ -527,9 +719,14 @@ list.onscroll=()=>{if(atBottom()){unread=0;$('#pill').style.display='none'}hideB
 $('#pill').onclick=()=>bottom();
 function sysMsg(t){list.append(el('div','sys',t));last=null}
 const bigRe=/^(?:\p{Extended_Pictographic}|\p{Regional_Indicator}|\u200d|\ufe0f|\s){1,12}$/u;
+function makeFracture(){
+  const f=document.createElementNS(SVG_NS,'svg');f.setAttribute('viewBox','0 0 240 100');f.setAttribute('preserveAspectRatio','none');f.setAttribute('aria-hidden','true');f.classList.add('fracture');
+  f.innerHTML=`<g><path d="M92 44 78 27 62 23 48 8 40 0M92 44 109 25 119 20 127 0M92 44 118 37 141 23 160 19 174 0M92 44 119 53 140 50 166 60 196 55 240 60M92 44 104 60 116 68 121 84 133 100M92 44 77 62 62 67 56 84 43 100M92 44 69 39 52 44 31 37 0 41M92 44 87 23 93 11 90 0"/><path class="faint" d="M66 28 71 43 64 56 77 62 94 70 109 62 120 52 119 37 109 25 89 23 78 27 66 28ZM52 21 51 44 41 57 62 67 56 84 82 81 94 70 116 68 140 73 140 50 157 35 141 23 119 20 104 10 87 11 62 23ZM141 23 148 12 154 6M166 60 177 72 198 78 205 100M48 8 30 11 20 0M31 37 18 26 0 23M56 84 42 83 28 91 0 90M119 53 130 62 140 73 155 85 160 100"/></g>`;
+  return f;
+}
 function populateMsgBub(bub,m,mine){
   bub.innerHTML='';bub.append(el('div','who',m.name));
-  if(m.deleted){bub.append(el('div','txt deletedtxt','Mesaj sa a efase'))}else if(m.reply){const q=el('div','quote');q.style.setProperty('--qh',m.reply.hue);q.append(el('b','',m.reply.name),document.createTextNode(m.reply.text));bub.append(q)}
+  if(m.deleted){bub.append(makeFracture(),el('div','txt deletedtxt','Mesaj sa a efase'))}else if(m.reply){const q=el('div','quote');q.style.setProperty('--qh',m.reply.hue);q.append(el('b','',m.reply.name),document.createTextNode(m.reply.text));bub.append(q)}
   if(!m.deleted&&m.poll)bub.append(pollEl(m));if(!m.deleted&&m.media)bub.append(mediaEl(m));if(!m.deleted&&m.gif)bub.append(gifEl(m.gif));if(!m.deleted&&!m.poll&&m.text)bub.append(el('div','txt',m.text));
   let metaTxt=new Date(m.ts).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'});
   if(!m.deleted&&m.edited)metaTxt+=' · modifye';if(!m.deleted&&m.restored)metaTxt+=' · restore';
@@ -592,7 +789,7 @@ function editMessage(m){const next=prompt('Modifye mesaj ou a:',m.text||'');if(n
 function drawReacts(r){r.rc.innerHTML='';if(r.data.deleted)return;for(const e in r.data.reacts){const a=r.data.reacts[e];const b=el('button',a.includes(me.id)?'mine':'',`${e} ${a.length}`);
   b.onclick=()=>post('react',{msgId:r.data.id,emoji:e});r.rc.append(b)}}
 
-const MOODS=[['Default',265],['Oseyan',195],['Sunset',22],['Lavand',285],['Forè',130],['Woz',335]];let roomMoods={};try{roomMoods=JSON.parse(localStorage.lmoods||'{}')||{}}catch{}function applyMood(){document.documentElement.style.setProperty('--h',roomMoods[room]??265)}function setMood(h){roomMoods[room]=Number(h);localStorage.lmoods=JSON.stringify(roomMoods);applyMood()}applyMood();
+const MOODS=[['Default',265],['Oseyan',195],['Sunset',22],['Lavand',285],['Forè',130],['Woz',335]];let roomMoods={};try{roomMoods=JSON.parse(localStorage.lmoods||'{}')||{}}catch{}function applyMood(){document.documentElement.style.setProperty('--h',roomMoods[room]??me.hue)}function setMood(h){roomMoods[room]=Number(h);localStorage.lmoods=JSON.stringify(roomMoods);applyMood()}applyMood();
 const moodbox=$('#moods');MOODS.forEach(([name,h])=>{const b=el('button','moodchip',name);b.style.setProperty('--mh',h);b.onclick=()=>{setMood(h);toast('Anbyans '+name+' aplike nan sal sa a')};moodbox.append(b)});$('#moodbtn').onclick=()=>{$('#moodmodal').classList.add('open')};$('#moodclose').onclick=()=>$('#moodmodal').classList.remove('open');$('#moodmodal').onclick=e=>{if(e.target.id==='moodmodal')$('#moodmodal').classList.remove('open')};
 function renderSearch(){const box=$('#sres');if(!box)return;box.innerHTML='';const q=$('#si').value.trim().toLocaleLowerCase();if(!q){box.append(el('small','', 'Ekri yon mo pou jwenn li nan istwa mesaj sal sa a.'));return}const found=[...msgs.values()].map(x=>x.data).filter(m=>!m.deleted&&(String(m.text||'').toLocaleLowerCase().includes(q)||m.name.toLocaleLowerCase().includes(q))).sort((a,b)=>b.ts-a.ts).slice(0,40);if(!found.length){box.append(el('small','', 'Mwen pa jwenn mesaj ki koresponn lan.'));return}for(const m of found){const b=el('button','sresult');b.append(el('b','',m.name+' · '+new Date(m.ts).toLocaleString()),el('small','',m.text||label(m)||'Medya'));b.onclick=()=>{jumpToMsg(m.id,'#searchdlg')};box.append(b)}}
 function jumpToMsg(msgId,dlgSel){const r=msgs.get(msgId)?.row;if(!r){toast('Mesaj sa a pa nan istwa sal la ankò');return}if(dlgSel)$(dlgSel).classList.remove('open');r.scrollIntoView({behavior:'smooth',block:'center'});r.classList.add('hit');setTimeout(()=>r.classList.remove('hit'),1800)}
@@ -615,6 +812,14 @@ $('#mclear').onclick=()=>{mentionLog=mentionLog.filter(x=>x.room!==room);saveMen
 $('#mentionsdlg').onclick=e=>{if(e.target.id==='mentionsdlg')$('#mentionsdlg').classList.remove('open')};
 
 function mentionHandle(name){const parts=String(name||'').trim().split(/\s+/);return parts[0]||'Anonim'}
+function insertSelectedAt(pop){
+  if(!selectedAt.size){toast('Chwazi omwen yon moun');return}
+  const prefix=[...selectedAt].join(' ')+' ',cur=tx.value;
+  const next=cur?(cur.endsWith(' ')?cur+prefix:cur+' '+prefix):prefix;
+  if(next.length>tx.maxLength){toast('Pa gen ase plas pou tout non yo; diminye tèks la anvan.');return}
+  tx.value=next;
+  selectedAt.clear();pop.classList.remove('open');grow();tx.focus();sfx.tap();
+}
 function renderAtPop(){
   const pop=$('#atpop');pop.innerHTML='';
   const others=people.filter(p=>p.id!==me.id);
@@ -634,19 +839,14 @@ function renderAtPop(){
   barEl.append(el('span','',selectedAt.size?`${selectedAt.size} moun chwazi`:'Chwazi youn oswa plizyè moun'));
   const btns=el('div','');btns.style.display='flex';btns.style.gap='6px';
   const allBtn=el('button','chip','Tout');allBtn.type='button';allBtn.style.padding='5px 10px';
-  allBtn.onclick=()=>{others.forEach(p=>selectedAt.add('@'+mentionHandle(p.name)));renderAtPop()};
+  allBtn.onclick=()=>{others.forEach(p=>selectedAt.add('@'+mentionHandle(p.name)));insertSelectedAt(pop)};
   const addBtn=el('button','atgo','Ajoute nan mesaj');addBtn.type='button';
-  addBtn.onclick=()=>{
-    if(!selectedAt.size){toast('Chwazi omwen yon moun');return}
-    const prefix=[...selectedAt].join(' ')+' ';
-    const cur=tx.value;
-    tx.value=cur?(cur.endsWith(' ')?cur+prefix:cur+' '+prefix):prefix;
-    selectedAt.clear();pop.classList.remove('open');grow();tx.focus();sfx.tap();
-  };
+  addBtn.onclick=()=>insertSelectedAt(pop);
   btns.append(allBtn,addBtn);barEl.append(btns);
   pop.append(listEl,barEl);
 }
-$('#atbtn').onclick=()=>{const pop=$('#atpop');if(pop.classList.contains('open')){pop.classList.remove('open');return}selectedAt.clear();renderAtPop();pop.classList.add('open');sfx.tap()};
+$('#atbtn').onclick=()=>{closeEmojiPicker();const pop=$('#atpop');if(pop.classList.contains('open')){pop.classList.remove('open');return}selectedAt.clear();renderAtPop();pop.classList.add('open');sfx.tap()};
+document.addEventListener('pointerdown',e=>{const pop=$('#atpop');if(pop.classList.contains('open')&&!pop.contains(e.target)&&!e.target.closest('#atbtn'))pop.classList.remove('open')});
 
 /* ---------- Kòbèy Pèsonèl & Restore (5 min max) ---------- */
 function renderTrash(){
@@ -656,7 +856,8 @@ function renderTrash(){
   for(const item of trashItems){
     const row=el('div','trashitem'),infoBox=el('div','');
     const secLeft=Math.max(0,Math.ceil((item.expiresAt-now)/1000));
-    infoBox.append(el('b','',item.text),el('small','',`Rete ${fmt(secLeft)} pou restore`));
+    const timerLabel=el('small','',`Rete ${fmt(secLeft)} pou restore`);timerLabel.dataset.trashExpires=String(item.expiresAt);
+    infoBox.append(el('b','',item.text),timerLabel);
     const rbtn=el('button','trashbtn','↩ Restore');rbtn.type='button';
     rbtn.onclick=async()=>{const r=await post('restore',{msgId:item.msgId});if(r&&r.ok){toast('Mesaj ou restore nan chat la ✓');sfx.send()}else{toast('Delè 5 minit pou restore a pase');renderTrash()}};
     const dbtn=el('button','trashdel','✕');dbtn.type='button';dbtn.title='Efase nèt touswit';
@@ -664,7 +865,13 @@ function renderTrash(){
     row.append(infoBox,rbtn,dbtn);box.append(row);
   }
 }
-$('#trashbtn').onclick=()=>{renderTrash();$('#trashdlg').classList.add('open');clearInterval(trashTicker);trashTicker=setInterval(()=>{if($('#trashdlg').classList.contains('open'))renderTrash();else clearInterval(trashTicker)},1000)};
+function tickTrash(){
+  const now=Date.now();
+  const labels=[...$('#tres').querySelectorAll('[data-trash-expires]')];
+  if(trashItems.some(item=>item.expiresAt<=now)||labels.some(label=>Number(label.dataset.trashExpires)<=now)){renderTrash();return}
+  labels.forEach(label=>{const sec=Math.max(0,Math.ceil((Number(label.dataset.trashExpires)-now)/1000));label.textContent=`Rete ${fmt(sec)} pou restore`});
+}
+$('#trashbtn').onclick=()=>{renderTrash();$('#trashdlg').classList.add('open');clearInterval(trashTicker);trashTicker=setInterval(()=>{if($('#trashdlg').classList.contains('open'))tickTrash();else clearInterval(trashTicker)},1000)};
 $('#tclose').onclick=()=>{clearInterval(trashTicker);$('#trashdlg').classList.remove('open')};
 $('#trashdlg').onclick=e=>{if(e.target.id==='trashdlg'){clearInterval(trashTicker);$('#trashdlg').classList.remove('open')}};
 setInterval(updateTrashBadge,5000);
@@ -721,6 +928,7 @@ $('#find').onclick=()=>{$('#searchdlg').classList.add('open');$('#si').value='';
 /* ---------- Ba reyaksyon ---------- */
 const bar=$('#bar');
 function showBar(m,bub){bar.innerHTML='';QUICK.forEach(e=>{const b=el('button','',e);b.onclick=()=>{post('react',{msgId:m.id,emoji:e});hideBar()};bar.append(b)});
+  const more=el('button','plus','+');more.type='button';more.title='Plis reyaksyon';more.setAttribute('aria-label','Plis reyaksyon');more.onclick=e=>{e.stopPropagation();hideBar();openEmojiPicker(m.id)};bar.append(more);
   const r=el('button','','↩');r.title='Reponn';r.onclick=()=>{setReply(m);hideBar()};bar.append(r);
   bar.style.display='flex';bar.style.animation='none';bar.offsetWidth;bar.style.animation='';
   const b=bub.getBoundingClientRect(),w=bar.offsetWidth;
@@ -736,18 +944,82 @@ $('#replying button').onclick=cancelReply;
 const tx=$('#tx'),sb=$('#send');let lastType=0,sending=false;
 function grow(){tx.style.height='auto';tx.style.height=Math.min(tx.scrollHeight,130)+'px';sb.classList.toggle('ready',!!tx.value.trim())}
 tx.oninput=()=>{grow();const n=Date.now();if(n-lastType>1800&&tx.value){lastType=n;post('typing',{})}};
-tx.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();fire()}if(e.key==='Escape'){cancelReply();$('#emo').style.display='none';$('#atpop').classList.remove('open')}};
+tx.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();fire()}if(e.key==='Escape'){cancelReply();closeEmojiPicker();$('#atpop').classList.remove('open')}};
 sb.onclick=()=>tx.value.trim()?fire():startRec();sb.onpointerdown=e=>e.preventDefault();
 function fire(){const t=tx.value.trim(),reply=replyTo;if(!t||sending)return;sending=true;sb.disabled=true;
   post('send',{text:t,replyTo:reply}).then(r=>{sending=false;sb.disabled=false;if(!r?.ok){toast('Mesaj la pa t ale; koneksyon an ka koupe. Tèks la rete la pou eseye ankò.');return}
     if(tx.value.trim()===t){tx.value='';grow()}if(replyTo===reply)cancelReply();lastType=0;
-    const q=sb.getBoundingClientRect();burst(q.left+22,q.top+22,me.hue);sfx.send();sb.classList.remove('fire');sb.offsetWidth;sb.classList.add('fire');$('#emo').style.display='none';if(navigator.vibrate)navigator.vibrate(8)
+    const q=sb.getBoundingClientRect();burst(q.left+22,q.top+22,me.hue);sfx.send();sb.classList.remove('fire');sb.offsetWidth;sb.classList.add('fire');closeEmojiPicker();if(navigator.vibrate)navigator.vibrate(8)
   })}
-const emo=$('#emo');EMO.forEach(e=>{const b=el('button','',e);b.onpointerdown=ev=>ev.preventDefault();b.onclick=()=>{tx.setRangeText(e,tx.selectionStart,tx.selectionEnd,'end');grow();sfx.tap()};emo.append(b)});
-$('#eb').onclick=()=>{emo.style.display=emo.style.display==='grid'?'none':'grid'};
+/* ---------- Palèt emoji Unicode, lokal ak disponib offline ---------- */
+const emo=$('#emo'),emojiSearch=$('#emoji-search'),emojiTabs=$('#emoji-tabs'),emojiGrid=$('#emoji-grid'),emojiLabel=$('#emoji-label');
+const emojiRecords=Array.isArray(window.LAKOU_EMOJI)&&window.LAKOU_EMOJI.length?window.LAKOU_EMOJI:EMO.map(e=>[e,e,'faces']);
+const emojiCategories=[['recent','🕒','Resan'],['faces','😊','Figi & emosyon'],['people','👋','Men & moun'],['symbols','❤️','Kè & senbòl'],['nature','🌴','Lanati & zannimo'],['food','🍲','Manje & bwason'],['activity','⚽','Aktivite, mizik & objè'],['travel','🇭🇹','Drapo & vwayaj']];
+const emojiByChar=new Map(emojiRecords.map(x=>[x[0],x]));
+let emojiRecent=[];try{const a=JSON.parse(localStorage.lrecentemoji||'[]');if(Array.isArray(a))emojiRecent=a.filter(x=>typeof x==='string'&&emojiByChar.has(x)).slice(0,32)}catch{}
+let emojiCategory='faces',emojiMode='compose',emojiTarget=null,emojiResults=[],emojiOffset=0;
+const normalizeEmojiText=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
+const emojiAliases={
+  ke:['heart'],lanmou:['heart','love','kiss'],ri:['laugh','grin','smil','joy'],souri:['smil','grin'],kriye:['cry','tear','sad'],tris:['sad','cry'],kontan:['happy','smil','joy'],fache:['angry','anger'],
+  fet:['party','celebration','birthday','balloon','confetti'],mesi:['thank','folded hands'],lapriye:['folded hands','prayer'],men:['hand','finger','palm'],bravo:['clapping','thumbs up'],
+  dife:['fire'],zetwal:['star','sparkles'],solèy:['sun'],soley:['sun'],lalin:['moon'],flè:['flower','blossom'],fle:['flower','blossom'],pye:['tree','palm'],
+  chen:['dog'],chat:['cat'],zannimo:['animal','cat','dog'],manje:['food','meal','dish'],dlo:['water','droplet'],mango:['mango'],zaboka:['avocado'],
+  ayiti:['haiti'],drapo:['flag'],avyon:['airplane'],machin:['car','automobile'],foutbol:['soccer','football'],mizik:['music','musical'],tanbou:['drum']
+};
+function rememberEmoji(char){emojiRecent=[char,...emojiRecent.filter(x=>x!==char)].slice(0,32);try{localStorage.lrecentemoji=JSON.stringify(emojiRecent)}catch{}}
+function renderEmojiTabs(){
+  emojiTabs.replaceChildren();
+  for(const [id,icon,title] of emojiCategories){const b=el('button','emotab'+(emojiCategory===id?' on':''),icon);b.type='button';b.title=title;b.setAttribute('aria-label',title);b.setAttribute('aria-pressed',String(emojiCategory===id));b.onclick=()=>{emojiCategory=id;emojiSearch.value='';renderEmojiTabs();renderEmoji()};emojiTabs.append(b)}
+}
+function emojiMatchesQuery(record,q){
+  const hay=normalizeEmojiText(record[1]);
+  return q.split(/\s+/).every(word=>hay.includes(word)||record[0].includes(word)||(emojiAliases[word]||[]).some(alias=>hay.includes(normalizeEmojiText(alias))));
+}
+function renderEmoji(){
+  const q=normalizeEmojiText(emojiSearch.value);
+  emojiResults=q?emojiRecords.filter(x=>emojiMatchesQuery(x,q)):emojiCategory==='recent'?emojiRecent.map(x=>emojiByChar.get(x)).filter(Boolean):emojiRecords.filter(x=>x[2]===emojiCategory);
+  const title=q?'Rezilta rechèch':emojiCategories.find(x=>x[0]===emojiCategory)?.[2]||'Emoji';
+  emojiLabel.textContent=(emojiMode==='react'?'Reyaksyon · ':'')+title+' · '+emojiResults.length;
+  emojiOffset=0;emojiGrid.replaceChildren();emojiGrid.scrollTop=0;
+  if(!emojiResults.length){emojiGrid.append(el('div','emo-empty',q?'Pa gen emoji pou rechèch sa a. Eseye yon lòt mo.':'Emoji ou itilize yo ap parèt isit la.'));return}
+  appendEmojiBatch();
+}
+function appendEmojiBatch(){
+  emojiGrid.querySelector('.emo-more')?.remove();
+  const end=Math.min(emojiOffset+112,emojiResults.length),frag=document.createDocumentFragment();
+  for(;emojiOffset<end;emojiOffset++){
+    const [char,name]=emojiResults[emojiOffset],b=el('button','emotile',char);b.type='button';b.title=name;b.setAttribute('aria-label',name);b.onpointerdown=e=>e.preventDefault();b.onclick=()=>chooseEmoji(char);frag.append(b);
+  }
+  emojiGrid.append(frag);
+  if(emojiOffset<emojiResults.length){const more=el('button','emo-more',`Wè plis (${emojiResults.length-emojiOffset})`);more.type='button';more.onclick=appendEmojiBatch;emojiGrid.append(more)}
+}
+emojiGrid.addEventListener('scroll',()=>{if(emojiOffset<emojiResults.length&&emojiGrid.scrollTop+emojiGrid.clientHeight>=emojiGrid.scrollHeight-65)appendEmojiBatch()},{passive:true});
+emojiSearch.addEventListener('input',renderEmoji);
+function openEmojiPicker(target=null){
+  emojiMode=target===null?'compose':'react';emojiTarget=target;
+  emojiCategory=emojiRecent.length?'recent':'faces';emojiSearch.value='';
+  $('#atpop').classList.remove('open');emo.classList.add('open');emo.setAttribute('aria-hidden','false');$('#eb').setAttribute('aria-expanded','true');
+  renderEmojiTabs();renderEmoji();
+}
+function closeEmojiPicker(){emo.classList.remove('open');emo.setAttribute('aria-hidden','true');$('#eb').setAttribute('aria-expanded','false');emojiTarget=null;emojiMode='compose'}
+function chooseEmoji(char){
+  if(emojiMode==='react'){
+    const target=emojiTarget,rec=msgs.get(target);
+    if(!rec||rec.data.deleted){toast('Mesaj sa a pa disponib ankò');closeEmojiPicker();return}
+    post('react',{msgId:target,emoji:char});rememberEmoji(char);sfx.react();closeEmojiPicker();return;
+  }
+  const start=tx.selectionStart??tx.value.length,end=tx.selectionEnd??start;
+  if(tx.value.length-(end-start)+char.length>tx.maxLength){toast('Mesaj la rive nan limit li');return}
+  tx.setRangeText(char,start,end,'end');rememberEmoji(char);grow();sfx.tap();tx.focus();
+}
+$('#eb').setAttribute('aria-expanded','false');
+$('#eb').onclick=()=>{if(emo.classList.contains('open')&&emojiMode==='compose')closeEmojiPicker();else openEmojiPicker()};
+$('#emoji-close').onclick=closeEmojiPicker;
+document.addEventListener('pointerdown',e=>{if(emo.classList.contains('open')&&!emo.contains(e.target)&&!e.target.closest('#eb,#bar'))closeEmojiPicker()});
+
 
 /* ---------- Divès ---------- */
-function drawMute(){$('#mute').textContent=muted?'🔇 San son':'🔊 Son';$('#mute2').textContent=muted?'🔇':'🔊'}
+function drawMute(){setSideLabel('#mute',muted?'muted':'volume',muted?'San son':'Son');setButtonIcon('#mute2',muted?'muted':'volume')}
 $('#mute').onclick=$('#mute2').onclick=()=>{muted=!muted;localStorage.lmute=muted?'1':'0';drawMute();sfx.tap()};drawMute();
 $('#menu').onclick=()=>document.body.classList.add('nav');$('#shade').onclick=()=>document.body.classList.remove('nav');
 let tn=0;function unreadTitle(a){tn=a?tn+a:0;document.title=tn?`(${tn}) Lakou`:'Lakou — chat room'}
@@ -822,22 +1094,78 @@ $('#invite').onclick=copyInvite;
 $('#ren').onclick=()=>{$('#rni').value=titles[room]||'';$('#rnm').classList.add('open');$('#rni').focus()};
 $('#rnm').onclick=e=>{if(e.target.id==='rnm')$('#rnm').classList.remove('open')};
 $('#rnf').onsubmit=e=>{e.preventDefault();post('rename',{title:$('#rni').value,owner:owners[room]||''});$('#rnm').classList.remove('open')};$('#ttlbtn').onclick=()=>{if(!owners[room]){toast('Se mèt sal la ki ka chanje dire mesaj yo');return}$('#ttlvalue').value=String(roomTtls[room]||0);$('#ttlmodal').classList.add('open')};$('#ttlform').onsubmit=e=>{e.preventDefault();post('ttl',{ttl:Number($('#ttlvalue').value),owner:owners[room]||''});$('#ttlmodal').classList.remove('open')};$('#ttlmodal').onclick=e=>{if(e.target.id==='ttlmodal')$('#ttlmodal').classList.remove('open')};
-addEventListener('keydown',e=>{if(e.key==='Escape'){$('#modal').classList.remove('open');$('#rnm').classList.remove('open');$('#installhelp').classList.remove('open');$('#searchdlg').classList.remove('open');$('#pollmodal').classList.remove('open');$('#ttlmodal').classList.remove('open');$('#gifmodal').classList.remove('open');$('#moodmodal').classList.remove('open');$('#mentionsdlg').classList.remove('open');$('#trashdlg').classList.remove('open');$('#atpop').classList.remove('open');$('#lb').classList.remove('open')}});
+addEventListener('keydown',e=>{if(e.key==='Escape'){closeEmojiPicker();$('#modal').classList.remove('open');$('#rnm').classList.remove('open');$('#installhelp').classList.remove('open');$('#searchdlg').classList.remove('open');$('#pollmodal').classList.remove('open');$('#ttlmodal').classList.remove('open');$('#gifmodal').classList.remove('open');$('#moodmodal').classList.remove('open');$('#mentionsdlg').classList.remove('open');$('#trashdlg').classList.remove('open');$('#atpop').classList.remove('open');$('#lb').classList.remove('open')}});
 
 /* ---------- Notifikasyon ---------- */
-let notif=localStorage.lnotif==='push'&&'Notification'in window&&Notification.permission==='granted',localNotif=localStorage.lnotif==='local'&&'Notification'in window&&Notification.permission==='granted',pushSub=null;
-function drawNotif(){$('#notif').textContent=notif?'🔔 Push aktive':localNotif?'🔔 Notif paj la':'🔕 Notif'}
+let notif=localStorage.lnotif==='push'&&'Notification'in window&&Notification.permission==='granted',localNotif=localStorage.lnotif==='local'&&'Notification'in window&&Notification.permission==='granted',pushSub=null,pushReady=notif,bindPromise=null;
+function drawNotif(){setSideLabel('#notif','bell',notif?(pushReady?'Push aktive':'Push an atant'):localNotif?'Notif paj la':'Notif')}
 function b64url(s){const p='='.repeat((4-s.length%4)%4),raw=atob((s+p).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from(raw,c=>c.charCodeAt(0))}
-function localPushFallback(message){notif=false;localNotif='Notification'in window&&Notification.permission==='granted';localStorage.lnotif=localNotif?'local':'0';drawNotif();if(message)toast(message)}
-async function bindPushRoom(){if(!notif)return;try{if(!('serviceWorker'in navigator)||!('PushManager'in window))throw Error();const reg=await navigator.serviceWorker.ready;pushSub=await reg.pushManager.getSubscription();if(!pushSub)throw Error();const r=await fetch('/push/subscribe',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:me.id,name:me.name,room,subscription:pushSub.toJSON()})});if(!r.ok)throw Error()}catch{localPushFallback('Push pa konfime pou sal sa a; notifikasyon paj la ap sèvi pandan paj la ouvè')}}
+function encodeKey(bytes){return btoa(String.fromCharCode(...new Uint8Array(bytes))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
+function localPushFallback(message){notif=false;pushReady=false;localNotif='Notification'in window&&Notification.permission==='granted';localStorage.lnotif=localNotif?'local':'0';drawNotif();if(message)toast(message)}
+async function forgetOldPush(sub){
+  if(!sub)return;
+  try{await fetch('/push/unsubscribe',{method:'POST',headers:{'Content-Type':'application/json','X-Lakou-Token':sessionToken},body:JSON.stringify({endpoint:sub.endpoint,id:me.id})})}catch{}
+  if(!await sub.unsubscribe())throw Error('Pa ka retire ansyen enskripsyon push');
+}
+function bindPushRoom(){
+  if(!notif)return Promise.resolve(false);
+  if(bindPromise)return bindPromise;
+  const bindingRoom=room;
+  bindPromise=(async()=>{
+    try{
+      if(!('serviceWorker'in navigator)||!('PushManager'in window))throw Error('Pa gen Push API');
+      const keyResponse=await fetch('/push-key',{cache:'no-store'});if(!keyResponse.ok)throw Error('Kle push la pa disponib');
+      const {key}=await keyResponse.json();if(typeof key!=='string'||b64url(key).length!==65)throw Error('Kle push la pa valab');
+      const reg=await navigator.serviceWorker.ready;
+      let sub=await reg.pushManager.getSubscription();
+      const actual=sub?.options?.applicationServerKey;
+      const known=actual?encodeKey(actual):localStorage.lpushkey||'';
+      if(sub&&known&&known!==key){await forgetOldPush(sub);sub=null}
+      if(!sub){sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64url(key)})}
+      else if(!known){
+        // Older browsers may not expose subscription.options: ask the browser
+        // to compare the requested key and replace only if it reports a mismatch.
+        try{sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64url(key)})}
+        catch(e){if(e?.name!=='InvalidStateError')throw e;await forgetOldPush(sub);sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64url(key)})}
+      }
+      if(!notif)return false;
+      pushSub=sub;localStorage.lpushkey=key;
+      const register=current=>fetch('/push/subscribe',{method:'POST',headers:{'Content-Type':'application/json','X-Lakou-Token':sessionToken},body:JSON.stringify({id:me.id,name:me.name,room:bindingRoom,subscription:current.toJSON()})});
+      let r=await register(sub);
+      // A browser proof reset can give this device a new ID while its old push
+      // endpoint is still registered. Replace that endpoint rather than take it.
+      if(r.status===409&&notif&&room===bindingRoom&&authorizedRoom===bindingRoom){
+        await forgetOldPush(sub);if(!notif||room!==bindingRoom)return false;
+        sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64url(key)});pushSub=sub;r=await register(sub);
+      }
+      if(!r.ok)throw Error('Enskripsyon push la pa mache');
+      if(!notif||room!==bindingRoom||authorizedRoom!==bindingRoom)return false;
+      pushReady=true;localNotif=false;drawNotif();return true;
+    }catch{
+      if(notif){pushReady=false;localNotif='Notification'in window&&Notification.permission==='granted';drawNotif();toast('Push an atant; notifikasyon paj la sèlman pandan koneksyon an ap reprann')}
+      return false;
+    }
+  })().finally(()=>{bindPromise=null;if(notif&&room!==bindingRoom)bindPushRoom()});
+  return bindPromise;
+}
 $('#notif').onclick=async()=>{
-  if(notif||localNotif){if(notif){try{const reg=await navigator.serviceWorker.ready;pushSub=pushSub||await reg.pushManager.getSubscription();if(pushSub){await fetch('/push/unsubscribe',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({endpoint:pushSub.endpoint,id:me.id})});await pushSub.unsubscribe()}}catch{}}pushSub=null;notif=false;localNotif=false;localStorage.removeItem('lnotif');toast('Notifikasyon yo fèmen')}
-  else{if(!('Notification'in window)){toast('Navigatè sa a pa sipòte notifikasyon');return}let p='denied';try{p=await Notification.requestPermission()}catch{}if(p!=='granted'){toast('Notifikasyon yo bloke nan navigatè a');return}
-    try{if(!('serviceWorker'in navigator)||!('PushManager'in window))throw Error('Pa gen Push API');const k=await fetch('/push-key');if(!k.ok)throw Error('Push pou app fèmen an poko konfigire');const {key}=await k.json(),reg=await navigator.serviceWorker.ready;pushSub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64url(key)});const r=await fetch('/push/subscribe',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:me.id,name:me.name,room,subscription:pushSub.toJSON()})});if(!r.ok)throw Error('Enskripsyon push la pa mache');notif=true;localNotif=false;localStorage.lnotif='push';toast('Notifikasyon push aktive ✓')}
-    catch{pushSub=null;localPushFallback('Push pa pare sou aparèy sa a: notifikasyon ap mache sèlman pandan paj la louvri') }}
-  drawNotif()};
+  if(notif||localNotif){
+    notif=false;pushReady=false;localNotif=false;localStorage.removeItem('lnotif');
+    try{if('serviceWorker'in navigator){const reg=await navigator.serviceWorker.ready;pushSub=pushSub||await reg.pushManager.getSubscription();if(pushSub)await forgetOldPush(pushSub)}}catch{}
+    pushSub=null;localStorage.removeItem('lpushkey');toast('Notifikasyon yo fèmen');
+  }else{
+    if(!('Notification'in window)){toast('Navigatè sa a pa sipòte notifikasyon. Eseye Firefox oswa Chrome.');return}
+    let p='denied';try{p=await Notification.requestPermission()}catch{}
+    if(p!=='granted'){toast('Notifikasyon bloke. DuckDuckGo ka pa pèmèt yo; eseye Firefox oswa Chrome epi tcheke pèmisyon telefòn nan.');return}
+    if(!('serviceWorker'in navigator)||!('PushManager'in window)){localPushFallback('Push pa disponib: notifikasyon mache sèlman lè paj la louvri');return}
+    notif=true;localNotif=false;pushReady=false;localStorage.lnotif='push';drawNotif();
+    if(await bindPushRoom())toast('Notifikasyon push aktive ✓');
+  }
+  drawNotif();
+};
 function notify(m){if(!localNotif||!document.hidden)return;try{const n=new Notification(`${m.name} · ${info(room)[1]}`,{body:m.text||label(m),tag:'lakou-'+room});n.onclick=()=>{window.focus();n.close()}}catch{}}
 drawNotif();if('serviceWorker'in navigator)navigator.serviceWorker.addEventListener('message',e=>{if(e.data?.type!=='lakou-push')return;const d=e.data.data||{},r=new URL(d.url||'/',location.origin).searchParams.get('sal');if(!me.name||r!==room){try{const n=new Notification(d.title||'Nouvo mesaj nan Lakou',{body:d.body||'Gen yon nouvo mesaj.',tag:d.tag||'lakou'});n.onclick=()=>{window.focus();n.close()}}catch{}}});
+
 </script>
 </body>
 </html>
